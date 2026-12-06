@@ -33,10 +33,19 @@ public static class DeepDungeonUtil
             return false;
         }
 
+        // 換層讀取中角色還沒載入，讀不到狀態列。
+        var statusList = Player.Status;
+        if (statusList == null)
+        {
+            var displayName = DungeonService.PomanderNames.GetValueOrDefault(pomander, pomander.ToString());
+            PrintChatMessage(string.Format(Strings.Pomander_NotUsableNow, displayName));
+            return false;
+        }
+
         // checking for item penalty if not serenity
         if (pomander != Pomander.Serenity && pomander != Pomander.SerenityProtomander)
         {
-            var itemPenalty = Player.Status.Where(s => s.StatusId == DataIds.ItemPenaltyStatusId);
+            var itemPenalty = statusList.Where(s => s.StatusId == DataIds.ItemPenaltyStatusId);
             usable = usable && !itemPenalty.Any();
         }
 
@@ -87,7 +96,8 @@ public static class DeepDungeonUtil
         var sheet = DataManager.GetExcelSheet<Lumina.Excel.Sheets.DeepDungeonItem>()!;
         // 台服的 DeepDungeonItem 把名稱放在 Name，Singular 欄位全是空字串；
         // 比對 Singular 在台服永遠找不到任何魔陶器（/pomander <名稱> 整個失效）。其他語系的 Name 也有值。
-        var matches = sheet.Where(e => e.RowId is > 0 and < 23 or > 36)
+        // 23～35 是正統優雷卡的魔科學器變體（打基本款的名稱，下面再換算）；36 起是巡禮道專屬。
+        var matches = sheet.Where(e => e.RowId is > 0 and < 23 or > 35)
                            .Where(e => e.Name.ToString().Contains(name, StringComparison.OrdinalIgnoreCase))
                            .ToList();
 
