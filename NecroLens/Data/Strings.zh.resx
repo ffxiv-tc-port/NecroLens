@@ -130,7 +130,7 @@
     <value>开启宝箱</value>
   </data>
   <data name="ConfigWindow_ChestsTab_OpenChests_Details" xml:space="preserve">
-    <value>当你位于宝箱的互动范围内，插件将尝试自动为你开启一次宝箱！</value>
+    <value>当你位于宝箱的互动范围内，插件将自动为你开启宝箱；宝箱还在的话隔 1.1 秒以上再试，每个宝箱最多 3 次。</value>
   </data>
   <data name="ConfigWindow_ChestsTab_OpenFollowingChests" xml:space="preserve">
     <value>开启以下宝箱：</value>

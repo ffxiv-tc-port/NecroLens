@@ -67,6 +67,14 @@ public unsafe class DeepDungeonService : IDisposable
     private const int MaxRangeDiagLines = 16;
     private readonly HashSet<uint> rangeDiagLogged = new();
 
+    // 自動開箱重送：BMR 同類邏輯也是每 1.1 秒重送；上限避免對開不了的寶箱一直送。
+    private const int MaxChestSends = 3;
+    private const long ChestRetryIntervalMs = 1100;
+    private const long OpenedWindowMs = 1500;
+    private uint lastSentChest;
+    private long lastSentChestMs;
+    private int chestSendLogLines;
+
     public DeepDungeonService()
     {
         FloorTimes = new Dictionary<int, int>();
@@ -185,6 +193,7 @@ public unsafe class DeepDungeonService : IDisposable
 
             UpdateFloor(dd);
             UpdatePomanders(dd);
+            TrackChestOpening();
 
             FloorTimes[FloorDetails.CurrentFloor] = FloorDetails.UpdateFloorTime();
         }
@@ -244,6 +253,7 @@ public unsafe class DeepDungeonService : IDisposable
         lastFloor = 0;
         Array.Clear(lastPomanderCounts);
         slotMissLogged.Clear();
+        lastSentChest = 0;
         Ready = false;
         Plugin.CloseMainWindow();
     }
@@ -452,29 +462,70 @@ public unsafe class DeepDungeonService : IDisposable
                (info.MimicChests == DeepDungeonContentInfo.MimicChests.Gold && type == ESPObject.ESPType.GoldChest);
     }
 
-    /// <summary><paramref name="gameObject"/>＝剛綁定 <paramref name="espObj"/> 的那個當幀物件。</summary>
+    /// <summary>
+    /// <paramref name="gameObject"/>＝剛綁定 <paramref name="espObj"/> 的那個當幀物件。
+    /// 送出後寶箱還在、人還在範圍內就隔 <see cref="ChestRetryIntervalMs"/> 以上重送，每個寶箱最多 <see cref="MaxChestSends"/> 次。
+    /// </summary>
     internal void TryInteract(ESPObject espObj, Dalamud.Game.ClientState.Objects.Types.IGameObject gameObject)
     {
-        var player = ObjectTable.LocalPlayer!;
-        if ((player.StatusFlags & StatusFlags.InCombat) == 0 && conf.OpenChests && espObj.IsChest())
+        if (!conf.OpenChests || !espObj.IsChest()) return;
+
+        var player = ObjectTable.LocalPlayer;
+        if (player == null || (player.StatusFlags & StatusFlags.InCombat) != 0) return;
+
+        var type = espObj.Type;
+
+        if (!conf.OpenBronzeCoffers && type == ESPObject.ESPType.BronzeChest) return;
+        if (!conf.OpenSilverCoffers && type == ESPObject.ESPType.SilverChest) return;
+        if (!conf.OpenGoldCoffers && type == ESPObject.ESPType.GoldChest) return;
+        if (!conf.OpenHoards && type == ESPObject.ESPType.AccursedHoardCoffer) return;
+
+        // We dont want to kill the player
+        if (type == ESPObject.ESPType.SilverChest && player.CurrentHp <= player.MaxHp * 0.77) return;
+
+        if (!CheckChestOpenSafe(type)) return;
+
+        var id = espObj.EntityId;
+        FloorDetails.ChestAttempts.TryGetValue(id, out var attempt);
+        if (attempt.Done || attempt.Sends >= MaxChestSends) return;
+
+        var now = Environment.TickCount64;
+        // 放回寶箱的金寶箱＝已經開過、寶箱本來就會留著，不重送。
+        if (attempt.Sends > 0 && (now - attempt.LastSendMs < ChestRetryIntervalMs
+                                  || PluginService.Condition[ConditionFlag.OccupiedInQuestEvent]
+                                  || FloorDetails.DoubleChests.ContainsKey(id)))
+            return;
+
+        if (!CanInteract() || !InInteractRange(player, gameObject, espObj)) return;
+
+        TargetSystem.Instance()->InteractWithObject((GameObject*)gameObject.Address);
+        FloorDetails.ChestAttempts[id] = new FloorDetails.ChestAttempt(attempt.Sends + 1, now, false);
+        lastSentChest = id;
+        lastSentChestMs = now;
+
+        if ((attempt.Sends > 0 || gameObject.ObjectKind == ObjectKind.Treasure) && chestSendLogLines < MaxRangeDiagLines)
         {
-            var type = espObj.Type;
-
-            if (!conf.OpenBronzeCoffers && type == ESPObject.ESPType.BronzeChest) return;
-            if (!conf.OpenSilverCoffers && type == ESPObject.ESPType.SilverChest) return;
-            if (!conf.OpenGoldCoffers && type == ESPObject.ESPType.GoldChest) return;
-            if (!conf.OpenHoards && type == ESPObject.ESPType.AccursedHoardCoffer) return;
-
-            // We dont want to kill the player
-            if (type == ESPObject.ESPType.SilverChest && player.CurrentHp <= player.MaxHp * 0.77) return;
-
-            if (CheckChestOpenSafe(type) && !FloorDetails.InteractionList.Contains(espObj.EntityId)
-                                         && CanInteract() && InInteractRange(player, gameObject, espObj))
-            {
-                TargetSystem.Instance()->InteractWithObject((GameObject*)gameObject.Address);
-                FloorDetails.InteractionList.Add(espObj.EntityId);
-            }
+            chestSendLogLines++;
+            PluginLog.Information($"NecroLens:自動開箱送出（{type}，第 {attempt.Sends + 1}/{MaxChestSends} 次，" +
+                                  $"2D 距離 {espObj.Distance():F2}）");
         }
+    }
+
+    /// <summary>剛送出的那個寶箱在 <see cref="OpenedWindowMs"/> 內出現開箱事件＝開到了，之後不再重送。每幀呼叫。</summary>
+    private void TrackChestOpening()
+    {
+        if (lastSentChest == 0) return;
+        if (Environment.TickCount64 - lastSentChestMs > OpenedWindowMs)
+        {
+            lastSentChest = 0;
+            return;
+        }
+
+        if (!PluginService.Condition[ConditionFlag.OccupiedInQuestEvent]) return;
+
+        if (FloorDetails.ChestAttempts.TryGetValue(lastSentChest, out var attempt))
+            FloorDetails.ChestAttempts[lastSentChest] = attempt with { Done = true };
+        lastSentChest = 0;
     }
 
     private static bool CanInteract() =>
@@ -482,13 +533,16 @@ public unsafe class DeepDungeonService : IDisposable
         && GameFunctions.Resolved(TargetSystem.MemberFunctionPointers.InteractWithObject);
 
     /// <summary>
-    /// 開箱距離由遊戲判定（遊戲自己互動前用的同一個檢查）；位址解不出來時退回自訂的 2D 門檻。
+    /// 銀／金寶箱與埋藏的寶藏（事件物件）由遊戲判定（遊戲自己互動前用的同一個檢查）；位址解不出來時退回自訂的 2D 門檻。
+    /// 銅寶箱（Treasure 類）一律用自訂門檻：遊戲的檢查對 Treasure 類沒有專屬門檻，回的是約 7 米、伺服器不接受的通用值。
     /// <paramref name="player"/>／<paramref name="target"/> 只在這次呼叫內使用，不可存起來。只在框架執行緒呼叫。
     /// </summary>
     private bool InInteractRange(Dalamud.Game.ClientState.Objects.Types.IGameObject player,
                                  Dalamud.Game.ClientState.Objects.Types.IGameObject target, ESPObject espObj)
     {
         var legacy = espObj.Distance() <= espObj.InteractionDistance();
+        if (target.ObjectKind == ObjectKind.Treasure) return legacy;
+
         if (!GameFunctions.Resolved(EventFramework.StaticAddressPointers.ppInstance)
             || !GameFunctions.Resolved(EventFramework.MemberFunctionPointers.CheckInteractRange))
             return legacy;

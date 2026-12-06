@@ -71,7 +71,7 @@
     <value>開啟寶箱</value>
   </data>
   <data name="ConfigWindow_ChestsTab_OpenChests_Details" xml:space="preserve">
-    <value>當你位於寶箱的互動範圍內，插件將嘗試自動為你開啟一次寶箱！</value>
+    <value>當你位於寶箱的互動範圍內，插件將自動為你開啟寶箱；寶箱還在的話隔 1.1 秒以上再試，每個寶箱最多 3 次。</value>
   </data>
   <data name="ConfigWindow_ChestsTab_OpenFollowingChests" xml:space="preserve">
     <value>開啟以下寶箱：</value>

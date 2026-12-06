@@ -134,7 +134,7 @@
   </data>
   <data name="ConfigWindow_ChestsTab_OpenChests_Details" xml:space="preserve">
     <value>Automatically opens chest for you once you're in interaction range.
-The plugin only tries to open a chest one time!</value>
+If the chest is still there, it tries again at least 1.1 seconds later, up to 3 times per chest.</value>
   </data>
   <data name="ConfigWindow_ChestsTab_OpenFollowingChests" xml:space="preserve">
     <value>Open the following chests:</value>

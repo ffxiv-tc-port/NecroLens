@@ -11,7 +11,12 @@ public class FloorDetails
 {
     public readonly Dictionary<uint, Pomander> DoubleChests = new();
     private readonly List<Pomander> floorEffects = [];
-    public readonly List<uint> InteractionList = [];
+
+    /// <summary>自動開箱對每個寶箱（EntityId）送過幾次互動；換層清空。</summary>
+    public readonly Dictionary<uint, ChestAttempt> ChestAttempts = new();
+
+    /// <param name="Done">送出後看到開箱事件＝不再重送。</param>
+    public readonly record struct ChestAttempt(int Sends, long LastSendMs, bool Done);
 
     private readonly List<Pomander> usedPomanders = [];
     public int CurrentFloor;
@@ -27,7 +32,7 @@ public class FloorDetails
     {
         usedPomanders.Clear();
         floorEffects.Clear();
-        InteractionList.Clear();
+        ChestAttempts.Clear();
         DoubleChests.Clear();
         FloorVerified = false;
         CurrentFloor = 0;
@@ -41,7 +46,7 @@ public class FloorDetails
             PluginLog.Debug($"NextFloor: {CurrentFloor + 1}");
 
             // Reset
-            InteractionList.Clear();
+            ChestAttempts.Clear();
             DoubleChests.Clear();
 
             // Apply effects
