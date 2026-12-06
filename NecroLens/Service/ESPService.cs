@@ -153,10 +153,8 @@ public class ESPService : IDisposable
 
             if (espObject.Type == ESPObject.ESPType.AccursedHoard && conf.ShowHoards && !DungeonService.FloorDetails.HoardFound)
             {
-                var chestRadius = type == ESPObject.ESPType.AccursedHoard ? 2.0f : 1f; // Make Hoards bigger
-
                 if (distance <= 35 && conf.HighlightCoffers)
-                    DrawCircleFilled(drawList, espObject, chestRadius, espObject.RenderColor(), 1f);
+                    DrawCircleFilled(drawList, espObject, 2.0f, espObject.RenderColor(), 1f); // Make Hoards bigger
             }
 
             if (espObject.IsChest())

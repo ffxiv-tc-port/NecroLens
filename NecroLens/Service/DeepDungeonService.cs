@@ -242,7 +242,6 @@ public unsafe class DeepDungeonService : IDisposable
 
         FloorDetails.CurrentFloor = info.StartFloor - 1; // NextFloor() adds 1
         FloorDetails.RespawnTime = info.RespawnTime;
-        FloorDetails.FloorTransfer = true;
         FloorDetails.NextFloor();
 
         // 中途載入外掛、或直接從深層梯段開始時,一律以結構回報的樓層為準。
@@ -255,8 +254,6 @@ public unsafe class DeepDungeonService : IDisposable
 
             FloorDetails.CurrentFloor = lastFloor;
         }
-
-        FloorDetails.FloorVerified = true;
 
         SeedPomanders(dd);
 
@@ -285,21 +282,14 @@ public unsafe class DeepDungeonService : IDisposable
      */
     private void UpdateFloor(InstanceContentDeepDungeon* dd)
     {
-        // 讀取畫面期間不要把上一層殘留的物件記進本層
-        if (PluginService.Condition[ConditionFlag.BetweenAreas] ||
-            PluginService.Condition[ConditionFlag.BetweenAreas51])
-            FloorDetails.FloorTransfer = true;
-
         var floor = dd->Floor;
         if (floor == 0 || floor == lastFloor) return;
 
         PluginLog.Information($"樓層變化:{lastFloor} -> {floor}");
         lastFloor = floor;
 
-        FloorDetails.FloorTransfer = true;
         FloorDetails.NextFloor();
         FloorDetails.CurrentFloor = floor; // 以結構為準
-        FloorDetails.FloorVerified = true;
     }
 
     private void SeedPomanders(InstanceContentDeepDungeon* dd)

@@ -21,8 +21,6 @@ public class FloorDetails
     private readonly List<Pomander> usedPomanders = [];
     public int CurrentFloor;
     public DateTime FloorStartTime;
-    public bool FloorTransfer;
-    public bool FloorVerified;
     public bool HoardFound;
     public DateTime NextRespawn;
 
@@ -34,39 +32,33 @@ public class FloorDetails
         floorEffects.Clear();
         ChestAttempts.Clear();
         DoubleChests.Clear();
-        FloorVerified = false;
         CurrentFloor = 0;
-        FloorTransfer = false;
     }
 
     public void NextFloor()
     {
-        if (FloorTransfer)
-        {
-            PluginLog.Debug($"NextFloor: {CurrentFloor + 1}");
+        PluginLog.Debug($"NextFloor: {CurrentFloor + 1}");
 
-            // Reset
-            ChestAttempts.Clear();
-            DoubleChests.Clear();
+        // Reset
+        ChestAttempts.Clear();
+        DoubleChests.Clear();
 
-            // Apply effects
-            floorEffects.Clear();
-            if (usedPomanders.ContainsAny(Pomander.Affluence, Pomander.AffluenceProtomander))
-                floorEffects.Add(Pomander.Affluence);
+        // Apply effects
+        floorEffects.Clear();
+        if (usedPomanders.ContainsAny(Pomander.Affluence, Pomander.AffluenceProtomander))
+            floorEffects.Add(Pomander.Affluence);
 
-            if (usedPomanders.ContainsAny(Pomander.Alteration, Pomander.AlterationProtomander))
-                floorEffects.Add(Pomander.Alteration);
+        if (usedPomanders.ContainsAny(Pomander.Alteration, Pomander.AlterationProtomander))
+            floorEffects.Add(Pomander.Alteration);
 
-            if (usedPomanders.ContainsAny(Pomander.Flight, Pomander.FlightProtomander))
-                floorEffects.Add(Pomander.Flight);
+        if (usedPomanders.ContainsAny(Pomander.Flight, Pomander.FlightProtomander))
+            floorEffects.Add(Pomander.Flight);
 
-            usedPomanders.Clear();
-            HoardFound = false;
-            CurrentFloor++;
-            FloorStartTime = DateTime.Now;
-            NextRespawn = DateTime.Now.AddSeconds(RespawnTime);
-            FloorTransfer = false;
-        }
+        usedPomanders.Clear();
+        HoardFound = false;
+        CurrentFloor++;
+        FloorStartTime = DateTime.Now;
+        NextRespawn = DateTime.Now.AddSeconds(RespawnTime);
     }
 
     /**
@@ -171,12 +163,7 @@ public class FloorDetails
         return time;
     }
 
-    public List<Pomander> GetFloorEffects()
-    {
-        return floorEffects.OrderBy(e => e.ToString()).ToList();
-    }
-
-    /// <summary>等同 <c>GetFloorEffects().Contains(pomander)</c>，但不複製清單（每幀呼叫用）。</summary>
+    /// <summary>本層有沒有這個效果（每幀呼叫，不複製清單）。</summary>
     public bool HasFloorEffect(Pomander pomander)
     {
         return floorEffects.Contains(pomander);

@@ -1,7 +1,4 @@
-﻿#undef DEBUG
-
-
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Dalamud.Game;
 using Dalamud.Interface.Windowing;
@@ -29,16 +26,12 @@ public sealed class NecroLens : IDalamudPlugin
 
     public readonly WindowSystem WindowSystem = new("NecroLens");
 
-#if DEBUG
-    private readonly ESPTestService espTestService;
-#endif
-
     public NecroLens(IDalamudPluginInterface? pluginInterface)
     {
         pluginInterface?.Create<PluginService>();
         Plugin = this;
 
-        ECommonsMain.Init(pluginInterface, this, Module.DalamudReflector);
+        ECommonsMain.Init(pluginInterface, this);
 
         Config = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
 
@@ -63,9 +56,6 @@ public sealed class NecroLens : IDalamudPlugin
 
         deepDungeonService = new DeepDungeonService();
         DungeonService = deepDungeonService;
-#if DEBUG
-        espTestService = new ESPTestService();
-#endif
         // 事件與指令一律在所有服務指派完之後才接上：建構子不在框架執行緒，提早接會在空窗期拿到 null。
         pluginCommands = new PluginCommands();
         espService.Start();
@@ -102,9 +92,6 @@ public sealed class NecroLens : IDalamudPlugin
         mainWindow.Dispose();
         espService.Dispose();
         deepDungeonService.Dispose();
-#if DEBUG
-        espTestService.Dispose();
-#endif
         mobInfoService.Dispose();
         mobVulnerabilityService.Dispose();
         

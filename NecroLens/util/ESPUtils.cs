@@ -33,30 +33,14 @@ public static class ESPUtils
     }
 
     /// <summary>
-    /// 把弱點 bitflags 轉成標籤上的縮寫。字取自台服官方狀態名：
+    /// 把弱點 bitflags 轉成標籤上的縮寫，接到 <paramref name="label"/> 尾端（不配置新字串）。字取自台服官方狀態名：
     /// 眩＝眩暈、重＝加重、眠＝睡眠、縛＝束縛、減＝減速。
     /// </summary>
     /// <remarks>
-    /// 負值＝MonsterDex 沒有這隻怪的資料（或這一幀還沒查到）⇒ 回「?」。
-    /// 🔴 不回空字串：「不知道」本身必須在列上看得見，畫成留白會被讀成「這隻怪沒有弱點」。
-    /// 0＝查到了、而且五種狀態都不吃 ⇒ 回「-」，那是確定的資訊，與「?」不是同一件事。
+    /// 負值＝MonsterDex 沒有這隻怪的資料（或這一幀還沒查到）⇒ 接「?」。
+    /// 🔴 不接空字串：「不知道」本身必須在列上看得見，畫成留白會被讀成「這隻怪沒有弱點」。
+    /// 0＝查到了、而且五種狀態都不吃 ⇒ 接「-」，那是確定的資訊，與「?」不是同一件事。
     /// </remarks>
-    public static string VulnerabilityText(int flags)
-    {
-        if (flags < 0)
-            return "?";
-
-        var text = "";
-        if ((flags & MobVulnerabilityService.BitStun) != 0) text += Strings.ESP_Vulnerability_Stun;
-        if ((flags & MobVulnerabilityService.BitHeavy) != 0) text += Strings.ESP_Vulnerability_Heavy;
-        if ((flags & MobVulnerabilityService.BitSleep) != 0) text += Strings.ESP_Vulnerability_Sleep;
-        if ((flags & MobVulnerabilityService.BitBind) != 0) text += Strings.ESP_Vulnerability_Bind;
-        if ((flags & MobVulnerabilityService.BitSlow) != 0) text += Strings.ESP_Vulnerability_Slow;
-
-        return text.Length == 0 ? "-" : text;
-    }
-
-    /// <summary>把 <see cref="VulnerabilityText"/> 的結果接到 <paramref name="label"/> 尾端（不配置新字串）。</summary>
     public static void AppendVulnerabilityText(LabelBuffer label, int flags)
     {
         if (flags < 0)
@@ -232,24 +216,6 @@ public static class ESPUtils
     {
         DrawCircleInternal(drawList, espObject, radius, color.SetAlpha(opacity), false, thickness);
         drawList.PathClear();
-    }
-
-    private static void DrawDottedCircle(
-        ImDrawListPtr drawList, ESPObject espObject, float radius, uint color, float thickness)
-    {
-        var position = espObject.Position;
-        var circleSegmentFullRotation = 2 * MathF.PI / 60;
-        for (var i = 0; i <= 60; i++)
-        {
-            var currentRotation = i * circleSegmentFullRotation;
-            var xValue = radius * MathF.Sin(currentRotation);
-            var yValue = radius * MathF.Cos(currentRotation);
-            GameGui.WorldToScreen(new Vector3(position.X + xValue, position.Y, position.Z + yValue),
-                                                out var segment);
-            // drawList.PathLineTo(segment);
-            drawList.PathArcTo(segment, 1f, 1f, 1f);
-            drawList.PathStroke(color, ImDrawFlags.RoundCornersDefault, thickness);
-        }
     }
 
     private static readonly (float, float)[] FacingArrowPoints =

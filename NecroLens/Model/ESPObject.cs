@@ -369,14 +369,7 @@ public class ESPObject
         };
     }
 
-    public string Name()
-    {
-        var label = new LabelBuffer();
-        AppendName(label);
-        return label.ToString();
-    }
-
-    /// <summary>把 <see cref="Name"/> 的文字接到 <paramref name="label"/> 尾端（不配置新字串）。</summary>
+    /// <summary>把標籤名稱接到 <paramref name="label"/> 尾端（不配置新字串）。</summary>
     public void AppendName(LabelBuffer label)
     {
         // We dont wanna see Bosses and Adds
