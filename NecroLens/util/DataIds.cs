@@ -70,8 +70,7 @@ public static class DataIds
     // ⚠️ 未證實假設:「9042-9061 屬於天之御柱」是結構簽名推論,尚未實機驗證;不成立的代價只是顯示錯標,不會崩潰。
     public static readonly HashSet<uint> MimicIDs = new()
     {
-        // 2566 是上游既有的 NameId 誤植(BNpcName「擬態怪」),刻意保留;6359-6373 是死者宮殿 51-200 層的金寶箱擬態怪。
-        2566,
+        // 6359-6373 是死者宮殿 51-200 層的金寶箱擬態怪。
         6359, 6360, 6361, 6362, 6363, 6364, 6365, 6366, 6367, 6368, 6369, 6370, 6371, 6372, 6373,
         // 死者宮殿(5831-5835 整個區塊)
         5831, 5832, 5833, 5834, 5835,
@@ -145,8 +144,6 @@ public static class DataIds
     // 區塊來源見上方 MimicIDs 的註解(友方 ＝ ModelChara 1046 的連續區塊)。
     public static readonly HashSet<uint> FriendlyIDs = new()
     {
-        // 上游既有值,來源不明,刻意保留待查：5041/7610 的 ModelChara 皆為 0,不屬於友方的 1046 家族,疑似 NameId 誤植。
-        5041, 7610,
         // 死者宮殿(5836-5840 整個區塊)
         5836, 5837, 5838, 5839, 5840,
         // 天之御柱(9052-9061 整個區塊;同屬上方標註的未證實推論)
@@ -156,6 +153,11 @@ public static class DataIds
         // 巡禮道
         18898, 18899, 18900
     };
+
+    // 第二把鑰匙:比對 IBattleNpc.NameId(BNpcName 列號),BaseId 不在上面兩個集合時補判。
+    // 2566「擬態怪」、7392-7394「抖動的寶箱」;5041「皮古邁歐」、7610「木精」(上游原本誤放在 BaseId 集合)。
+    public static readonly HashSet<uint> MimicNameIds = new() { 2566, 7392, 7393, 7394 };
+    public static readonly HashSet<uint> FriendlyNameIds = new() { 5041, 7610 };
 
     // Pilgrimage's Traverse Candle Buffs
     public static readonly HashSet<uint> VotifesIds = new()

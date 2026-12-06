@@ -129,11 +129,11 @@ public class ESPObject
             // 🔴 擬態怪/友方的判定必須在這條分支裡也跑一次:mobInfo 是用 NameId 查 Data/allMobs.json 得來的,
             // 而天之御柱的擬態怪(BNpcName 7392-7394「抖動的寶箱」)正好被收錄在那張表裡 ⇒ mobInfo != null,
             // 底下那條 else 的整串分類鏈被跳過,Type 會停在預設的 Enemy(白色、無擬態怪標記)。
-            // 刻意只補 FriendlyIDs / MimicIDs 兩項,而且只認明確列在那兩個集合裡的 BaseId,其餘物件的既有判定不受影響。
+            // 刻意只補友方／擬態怪兩項,而且只認明確列在 DataIds 那幾個集合裡的 BaseId／NameId,其餘物件的既有判定不受影響。
             var battleNpcDataId = gameObject.BaseId;
-            if (DataIds.FriendlyIDs.Contains(battleNpcDataId))
+            if (DataIds.FriendlyIDs.Contains(battleNpcDataId) || DataIds.FriendlyNameIds.Contains(NameId))
                 Type = ESPType.FriendlyEnemy;
-            else if (DataIds.MimicIDs.Contains(battleNpcDataId))
+            else if (DataIds.MimicIDs.Contains(battleNpcDataId) || DataIds.MimicNameIds.Contains(NameId))
                 Type = ESPType.Mimic;
         }
 
@@ -144,7 +144,7 @@ public class ESPObject
 
             if (ObjectTable.LocalPlayer != null && ObjectTable.LocalPlayer.EntityId == gameObject.EntityId)
                 Type = ESPType.Player;
-            else if (DataIds.BronzeChestIDs.Contains(dataId))
+            else if (objectKind == ObjectKind.Treasure && DataIds.BronzeChestIDs.Contains(dataId))
                 Type = ESPType.BronzeChest;
             else if (DataIds.SilverChest == dataId)
                 Type = ESPType.SilverChest;
@@ -162,9 +162,9 @@ public class ESPObject
                 Type = ESPType.Return;
             else if (DataIds.TrapIDs.ContainsKey(dataId))
                 Type = ESPType.Trap;
-            else if (DataIds.FriendlyIDs.Contains(dataId))
+            else if (DataIds.FriendlyIDs.Contains(dataId) || DataIds.FriendlyNameIds.Contains(NameId))
                 Type = ESPType.FriendlyEnemy;
-            else if (DataIds.MimicIDs.Contains(dataId))
+            else if (DataIds.MimicIDs.Contains(dataId) || DataIds.MimicNameIds.Contains(NameId))
                 Type = ESPType.Mimic;
             else if (DataIds.VotifesIds.Contains(dataId))
                 Type = ESPType.Votife;

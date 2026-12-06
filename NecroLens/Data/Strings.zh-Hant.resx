@@ -431,4 +431,7 @@
 銀、金寶箱的擬態怪在打開前和一般寶箱完全相同，這裡只能標出「本層這一級寶箱有風險」。
 銅寶箱的擬態怪是另一種物件，會直接標出。只影響顯示，不影響自動開寶箱。</value>
   </data>
+  <data name="OpenChest_NotInDeepDungeon">
+    <value>/openchest 只能在深層迷宮內使用。</value>
+  </data>
 </root>

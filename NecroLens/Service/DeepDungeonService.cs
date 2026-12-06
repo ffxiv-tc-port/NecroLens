@@ -185,7 +185,8 @@ public unsafe class DeepDungeonService : IDisposable
                     {
                         unknownContentWarned = true;
                         PluginLog.Warning(
-                            $"偵測到深宮 director,但 ContentId {contentId} 不在已知清單中,本次不啟用追蹤。");
+                            $"偵測到深宮 director,但 ContentId {contentId} 不在已知清單中,本次不啟用追蹤;" +
+                            "自動開箱把銀、金寶箱都當成可能是擬態怪(除非勾了開啟不安全的寶箱)。");
                     }
 
                     return;
@@ -441,7 +442,8 @@ public unsafe class DeepDungeonService : IDisposable
     private bool CheckChestOpenSafe(ESPObject.ESPType type)
     {
         var info = DungeonService.FloorSetInfo;
-        var unsafeChest = false;
+        // 梯段未知（不在 ContentInfo 的新梯段、載入後第一幀）＝不知道哪一級會是擬態怪 ⇒ 銀、金都當可能是。
+        var unsafeChest = type is ESPObject.ESPType.SilverChest or ESPObject.ESPType.GoldChest;
         if (info != null)
         {
             unsafeChest = (info.MimicChests == DeepDungeonContentInfo.MimicChests.Silver &&
@@ -563,6 +565,12 @@ public unsafe class DeepDungeonService : IDisposable
 
     public void TryNearestOpenChest()
     {
+        if (!InDeepDungeon)
+        {
+            PrintChatMessage(Strings.OpenChest_NotInDeepDungeon);
+            return;
+        }
+
         var player = ObjectTable.LocalPlayer;
         if (player == null) return;
 
@@ -573,7 +581,7 @@ public unsafe class DeepDungeonService : IDisposable
                 if (DataIds.IsChestBaseId(obj.BaseId))
                 {
                     var espObj = new ESPObject(obj);
-                    if (CheckChestOpenSafe(espObj.Type) && CanInteract() && InInteractRange(player, obj, espObj))
+                    if (espObj.IsChest() && CheckChestOpenSafe(espObj.Type) && CanInteract() && InInteractRange(player, obj, espObj))
                     {
                         TargetSystem.Instance()->InteractWithObject((GameObject*)obj.Address);
                         break;

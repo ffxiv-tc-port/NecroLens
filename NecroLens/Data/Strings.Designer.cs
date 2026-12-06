@@ -1127,5 +1127,14 @@ namespace NecroLens.Data {
                 return ResourceManager.GetString("ESP_Vulnerability_Stun", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /openchest only works inside a Deep Dungeon..
+        /// </summary>
+        internal static string OpenChest_NotInDeepDungeon {
+            get {
+                return ResourceManager.GetString("OpenChest_NotInDeepDungeon", resourceCulture);
+            }
+        }
     }
 }

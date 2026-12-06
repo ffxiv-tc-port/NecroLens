@@ -490,4 +490,7 @@ Names are drawn on a semi-transparent dark background.</value>
 Silver and gold mimics look exactly like real coffers until opened; this only marks that tier as risky on this floor.
 Bronze mimics are a different object and are marked directly. Display only, does not affect opening coffers.</value>
   </data>
+    <data name="OpenChest_NotInDeepDungeon">
+        <value>/openchest only works inside a Deep Dungeon.</value>
+    </data>
 </root>
