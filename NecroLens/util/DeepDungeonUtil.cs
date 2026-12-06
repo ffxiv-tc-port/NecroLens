@@ -16,7 +16,33 @@ namespace NecroLens.util;
 public static class DeepDungeonUtil
 {
     public static uint MapId => ClientState.TerritoryType;
-    public static bool InDeepDungeon => InPotD || InHoH || InEO || InPT;
+
+    private const uint DeepDungeonIntendedUse = 31;
+    private static uint cachedMapId = uint.MaxValue;
+    private static bool cachedInDeepDungeon;
+
+    /// <summary>
+    /// 內建四組地圖清單之一，或 TerritoryType 的用途是深層迷宮（31）。台服 7.30 用途 31 恰好是前三組的 40 張，
+    /// 巡禮道 10 張仍是用途 0 的佔位列 ⇒ 兩者取聯集。以地圖 ID 快取，只在框架／繪製執行緒呼叫。
+    /// </summary>
+    public static bool InDeepDungeon
+    {
+        get
+        {
+            var map = MapId;
+            if (map != cachedMapId)
+            {
+                cachedInDeepDungeon = InPotD || InHoH || InEO || InPT || IsDeepDungeonTerritory(map);
+                cachedMapId = map;
+            }
+
+            return cachedInDeepDungeon;
+        }
+    }
+
+    private static bool IsDeepDungeonTerritory(uint map) =>
+        DataManager.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>().TryGetRow(map, out var row)
+        && row.TerritoryIntendedUse.RowId == DeepDungeonIntendedUse;
     public static bool InPotD => DataIds.PalaceOfTheDeadMapIds.Contains(MapId);
     public static bool InHoH => DataIds.HeavenOnHighMapIds.Contains(MapId);
     public static bool InEO => DataIds.EurekaOrthosMapIds.Contains(MapId);
