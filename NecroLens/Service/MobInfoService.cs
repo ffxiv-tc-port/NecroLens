@@ -39,7 +39,7 @@ public class MobInfoService : IDisposable
         }
         catch (Exception e)
         {
-            PluginLog.Error("Unable to load MobInfo!", e);
+            PluginLog.Error(e, "Unable to load MobInfo!");
         }
 
         if (MobInfoDictionary.Count <= 0)
@@ -83,7 +83,7 @@ public class MobInfoService : IDisposable
             {
                 if (error != null)
                 {
-                    PluginLog.Error("Unable to load MobInfo from backup location! Panic!", error);
+                    PluginLog.Error(error, "Unable to load MobInfo from backup location! Panic!");
                 }
                 else if (result != null)
                 {

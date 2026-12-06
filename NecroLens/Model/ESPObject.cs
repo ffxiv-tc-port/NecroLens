@@ -395,8 +395,8 @@ public class ESPObject
 
         label.Append(Type switch
         {
-            ESPType.Trap => DataIds.TrapIDs.TryGetValue(BaseId, out var value)
-                                ? value
+            ESPType.Trap => DataIds.TrapIDs.TryGetValue(BaseId, out var trapName)
+                                ? trapName()
                                 : Strings.Traps_Unknown,
             ESPType.AccursedHoard => Strings.Chest_Accursed_Hoard,
             ESPType.BronzeChest => Strings.Chest_Bronze_Chest,

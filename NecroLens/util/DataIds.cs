@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using NecroLens.Data;
 
@@ -98,16 +99,17 @@ public static class DataIds
     public static bool IsChestBaseId(uint baseId) =>
         baseId is SilverChest or GoldChest or AccursedHoardCoffer || BronzeChestIDs.Contains(baseId);
 
-    public static readonly Dictionary<uint, string> TrapIDs = new()
+    // 值是取名稱的函式、不是名稱本身：Strings 跟著語言設定換，型別初始化時取一次就固定住了。
+    public static readonly Dictionary<uint, Func<string>> TrapIDs = new()
     {
-        { 2007182, Strings.Traps_Landmine },
-        { 2007183, Strings.Traps_Luring_Trap },
-        { 2007184, Strings.Traps_Enfeebling_Trap },
-        { 2007185, Strings.Traps_Impeding_Trap },
-        { 2007186, Strings.Traps_Toad_Trap },
-        { 2009504, Strings.Traps_Odder_Trap },
-        { 2013284, Strings.Traps_Owlet_Trap },
-        { 2014939, Strings.Traps_Fae_Trap },
+        { 2007182, () => Strings.Traps_Landmine },
+        { 2007183, () => Strings.Traps_Luring_Trap },
+        { 2007184, () => Strings.Traps_Enfeebling_Trap },
+        { 2007185, () => Strings.Traps_Impeding_Trap },
+        { 2007186, () => Strings.Traps_Toad_Trap },
+        { 2009504, () => Strings.Traps_Odder_Trap },
+        { 2013284, () => Strings.Traps_Owlet_Trap },
+        { 2014939, () => Strings.Traps_Fae_Trap },
     };
 
     // 陷阱分色與 PalacePal 共用同一套 RGB;不在表裡的陷阱由呼叫端維持紅色。
