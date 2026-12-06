@@ -14,7 +14,7 @@ public static class DataIds
     public const uint LogHoardObtained = 7275;       // 獲得了埋藏的寶藏!
     public const uint LogHoardObtainedByOther = 7276; // 等人獲得了埋藏的寶藏!
     public const uint LogItemCappedPotd = 7222;      // 無法獲得更多的◯◯了。被重新放回了寶箱中……
-    public const uint LogItemCappedEo = 9208;        // 同上,正統優雷卡用的變體
+    public const uint LogItemCappedEo = 9208;        // 無法獲得更多的◯◯,將其重新放回了寶箱中……(◯◯ 是 DeepDungeonMagicStone)
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////
     // DataIds of Objects

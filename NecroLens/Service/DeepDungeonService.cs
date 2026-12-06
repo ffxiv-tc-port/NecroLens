@@ -112,8 +112,8 @@ public unsafe class DeepDungeonService : IDisposable
     }
 
     /**
-     * 取出 LogMessage 的在地化文字,並只留下最後一個換行之後的部分當作比對字尾。
-     * 這些訊息把物品名稱等參數插在中間,只有結尾是固定文字,因此比對字尾最穩。
+     * 取出 LogMessage 的在地化文字,只留下最後一個巨集(物品名稱等參數、換行)之後的純文字當作比對字尾。
+     * 這些訊息把參數插在中間,只有結尾是固定文字,因此比對字尾最穩;單行訊息的參數也在句中,不能靠換行切。
      */
     private static string[] BuildLogMessageTails(params uint[] rowIds)
     {
@@ -122,8 +122,12 @@ public unsafe class DeepDungeonService : IDisposable
         foreach (var rowId in rowIds)
         {
             string? text = null;
+            var tail = string.Empty;
             if (sheet.TryGetRow(rowId, out var row))
+            {
                 text = row.Text.ToString();
+                tail = TextAfterLastMacro(row.Text).Trim();
+            }
 
             if (string.IsNullOrWhiteSpace(text))
             {
@@ -131,7 +135,6 @@ public unsafe class DeepDungeonService : IDisposable
                 continue;
             }
 
-            var tail = text.Split('\n').Last().Trim();
             if (tail.Length == 0)
             {
                 PluginLog.Warning($"LogMessage {rowId} 取到的文字沒有可比對的結尾:{text}");
@@ -143,6 +146,20 @@ public unsafe class DeepDungeonService : IDisposable
         }
 
         return result.ToArray();
+    }
+
+    private static string TextAfterLastMacro(Lumina.Text.ReadOnly.ReadOnlySeString text)
+    {
+        var tail = new System.Text.StringBuilder();
+        foreach (var payload in text)
+        {
+            if (payload.Type == Lumina.Text.ReadOnly.ReadOnlySePayloadType.Text)
+                tail.Append(System.Text.Encoding.UTF8.GetString(payload.Body.Span));
+            else
+                tail.Clear();
+        }
+
+        return tail.ToString();
     }
 
     /// <summary>每幀、所有區域都會呼叫：位址對不上時回 null（＝當成不在深宮），不擲例外。</summary>
