@@ -96,7 +96,11 @@ public unsafe class DeepDungeonService : IDisposable
         hoardTails = BuildLogMessageTails(DataIds.LogHoardDiscovered, DataIds.LogHoardObtained,
                                           DataIds.LogHoardObtainedByOther);
         itemCappedTails = BuildLogMessageTails(DataIds.LogItemCappedPotd, DataIds.LogItemCappedEo);
+    }
 
+    /// <summary>開始收事件。要等所有服務都建好、靜態定位器都指派完才呼叫。</summary>
+    public void Start()
+    {
         Framework.Update += OnFrameworkUpdate;
         ChatGui.ChatMessage += OnChatMessage;
     }
@@ -199,7 +203,7 @@ public unsafe class DeepDungeonService : IDisposable
         }
         catch (Exception ex)
         {
-            PluginLog.Error(ex, "輪詢深宮狀態時發生例外");
+            ErrorOnce.Log(ex, "輪詢深宮狀態時發生例外");
         }
     }
 
@@ -566,9 +570,7 @@ public unsafe class DeepDungeonService : IDisposable
         foreach (var obj in ObjectTable)
             if (obj.IsValid())
             {
-                var dataId = obj.BaseId;
-                if (DataIds.BronzeChestIDs.Contains(dataId) || DataIds.SilverChest == dataId ||
-                    DataIds.GoldChest == dataId || DataIds.AccursedHoardCoffer == dataId)
+                if (DataIds.IsChestBaseId(obj.BaseId))
                 {
                     var espObj = new ESPObject(obj);
                     if (CheckChestOpenSafe(espObj.Type) && CanInteract() && InInteractRange(player, obj, espObj))

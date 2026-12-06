@@ -95,6 +95,10 @@ public static class DataIds
         1882, 1884, 1885, 1886, 1888, 1889, 1890, 1891, 1892, 1893, 1906, 1907, 1908, 
     };
 
+    /// <summary>自動開箱會開的四種寶箱（銅／銀／金／埋藏的寶藏）。</summary>
+    public static bool IsChestBaseId(uint baseId) =>
+        baseId is SilverChest or GoldChest or AccursedHoardCoffer || BronzeChestIDs.Contains(baseId);
+
     public static readonly Dictionary<uint, string> TrapIDs = new()
     {
         { 2007182, Strings.Traps_Landmine },

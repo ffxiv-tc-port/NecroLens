@@ -28,6 +28,7 @@ public class ESPService : IDisposable
     private int buildPool;
     private bool poolsBound;
     private readonly List<ESPObject> entityList = new();
+    private ESPObject? chestProbe;
 
     // 名稱標籤用的字型，只在建構與字級設定改完時重建（不每幀建）。還沒建好時 Push 什麼都不推＝退回預設字型。
     private IFontHandle? labelFontHandle;
@@ -42,7 +43,11 @@ public class ESPService : IDisposable
         mapObjects = new List<ESPObject>();
         conf = Config;
         RebuildLabelFont();
+    }
 
+    /// <summary>開始收事件。要等所有服務都建好、靜態定位器都指派完才呼叫（建構子不在框架執行緒上）。</summary>
+    public void Start()
+    {
         PluginInterface.UiBuilder.Draw += OnUpdate;
         ClientState.TerritoryChanged += OnCleanup;
         Framework.Update += OnTick;
@@ -104,7 +109,7 @@ public class ESPService : IDisposable
         }
         catch (Exception e)
         {
-            PluginLog.Error(e.ToString());
+            ErrorOnce.Log(e, "繪製疊加層時發生例外");
         }
     }
 
@@ -226,13 +231,12 @@ public class ESPService : IDisposable
             DrawName(drawList, espObject, position2D, labelFont, labelFontSize);
     }
 
-    /**
-     * Method returns true if the ESP is Enabled, In valid state and in DeepDungeon
-     */
-    private bool ShouldDraw()
+    private bool ShouldDraw() => Config.EnableESP && ShouldScan();
+
+    /// <summary>在深宮、不在讀取或登出中、角色已載入。自動開箱只看這個，不看疊加層開關。</summary>
+    private bool ShouldScan()
     {
-        return Config.EnableESP &&
-               !(Condition[ConditionFlag.LoggingOut] ||
+        return !(Condition[ConditionFlag.LoggingOut] ||
                  Condition[ConditionFlag.BetweenAreas] ||
                  Condition[ConditionFlag.BetweenAreas51]) &&
                  ObjectTable.LocalPlayer != null &&
@@ -321,13 +325,37 @@ public class ESPService : IDisposable
                     UnbindPool(espPools[1]);
                     poolsBound = false;
                 }
+
+                if (conf.OpenChests && ShouldScan())
+                    ScanChestsOnly();
             }
         }
         catch (Exception e)
         {
-            PluginLog.Error(e.ToString());
+            ErrorOnce.Log(e, "掃描深宮物件時發生例外");
         }
 
+    }
+
+    /// <summary>疊加層關著時只為自動開箱掃寶箱；<see cref="chestProbe"/> 每個物件重綁、掃完放掉，不跨幀持有。</summary>
+    private void ScanChestsOnly()
+    {
+        try
+        {
+            foreach (var obj in ObjectTable)
+            {
+                if (!DataIds.IsChestBaseId(obj.BaseId) || !obj.IsValid() || IsIgnoredObject(obj)) continue;
+
+                if (chestProbe == null) chestProbe = new ESPObject(obj);
+                else chestProbe.Bind(obj, null);
+
+                DungeonService.TryInteract(chestProbe, obj);
+            }
+        }
+        finally
+        {
+            chestProbe?.Unbind();
+        }
     }
 
     private static ESPObject RentEspObject(List<ESPObject> pool, ref int used, IGameObject obj, MobInfo? mobInfo)

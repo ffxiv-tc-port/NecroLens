@@ -46,7 +46,6 @@ public sealed class NecroLens : IDalamudPlugin
         // 語系必須在那之前套用,否則 /xlhelp 與插件安裝器的指令清單會落回英文。
         ApplyLanguage();
 
-        pluginCommands = new PluginCommands();
         configWindow = new ConfigWindow();
         mainWindow = new MainWindow();
 
@@ -67,6 +66,10 @@ public sealed class NecroLens : IDalamudPlugin
 #if DEBUG
         espTestService = new ESPTestService();
 #endif
+        // 事件與指令一律在所有服務指派完之後才接上：建構子不在框架執行緒，提早接會在空窗期拿到 null。
+        pluginCommands = new PluginCommands();
+        espService.Start();
+        deepDungeonService.Start();
         PluginInterface.UiBuilder.Draw += DrawUI;
         PluginInterface.UiBuilder.OpenConfigUi += ShowConfigWindow;
     }
