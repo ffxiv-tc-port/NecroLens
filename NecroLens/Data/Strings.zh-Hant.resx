@@ -71,7 +71,8 @@
     <value>開啟寶箱</value>
   </data>
   <data name="ConfigWindow_ChestsTab_OpenChests_Details" xml:space="preserve">
-    <value>當你位於寶箱的互動範圍內，插件將自動為你開啟寶箱；寶箱還在的話隔 1.1 秒以上再試，每個寶箱最多 3 次。</value>
+    <value>當你位於寶箱的互動範圍內，插件將自動為你開啟寶箱；寶箱還在的話隔 1.1 秒以上再試，每個寶箱最多 3 次。
+與 Bossmod Reborn「深層迷宮自動化」的「走近寶箱時自動開啟」擇一使用，不要兩邊都開。</value>
   </data>
   <data name="ConfigWindow_ChestsTab_OpenFollowingChests" xml:space="preserve">
     <value>開啟以下寶箱：</value>
@@ -184,7 +185,8 @@
 
 此功能可能導致你卡在寶箱旁邊無法移動！
 如果發生這種情況，請停用此功能。
-</value>
+
+與 Bossmod Reborn「深層迷宮自動化」的「走近寶箱時自動開啟」擇一使用，不要兩邊都開。</value>
   </data>
   <data name="PluginCommands_OpenOverlay_Help" xml:space="preserve">
     <value>開啟插件主視窗</value>
@@ -256,7 +258,9 @@
     <value>依據你的設定切換是否自動開啟寶箱。
 
 重要提醒：
-如果你卡在寶箱附近無法移動，請停用此選項！</value>
+如果你卡在寶箱附近無法移動，請停用此選項！
+
+與 Bossmod Reborn「深層迷宮自動化」的「走近寶箱時自動開啟」擇一使用，不要兩邊都開。</value>
   </data>
   <data name="Traps_Landmine" xml:space="preserve">
     <value>爆炸陷阱</value>

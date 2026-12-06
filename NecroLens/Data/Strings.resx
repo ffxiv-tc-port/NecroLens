@@ -134,7 +134,8 @@
   </data>
   <data name="ConfigWindow_ChestsTab_OpenChests_Details" xml:space="preserve">
     <value>Automatically opens chest for you once you're in interaction range.
-If the chest is still there, it tries again at least 1.1 seconds later, up to 3 times per chest.</value>
+If the chest is still there, it tries again at least 1.1 seconds later, up to 3 times per chest.
+Use either this or Bossmod Reborn's "Auto-DeepDungeon" / "Automatically open coffers you have reached", not both.</value>
   </data>
   <data name="ConfigWindow_ChestsTab_OpenFollowingChests" xml:space="preserve">
     <value>Open the following chests:</value>
@@ -243,7 +244,9 @@ Automatically opens chest for you once you're in interaction range.
 By default it will NOT open chests which can be Mimics this set!
 
 This feature can cause your character being stuck next to a chest!
-If this happens disable this feature.</value>
+If this happens disable this feature.
+
+Use either this or Bossmod Reborn's "Auto-DeepDungeon" / "Automatically open coffers you have reached", not both.</value>
   </data>
   <data name="PluginCommands_OpenOverlay_Help" xml:space="preserve">
     <value>Opens the main window.</value>
@@ -315,7 +318,9 @@ If this happens disable this feature.</value>
     <value>Toggle Open Chests respecting your settings.
 
 IMPORTANT:
-If you're stuck near a chest and cant move anymore disable this option!</value>
+If you're stuck near a chest and cant move anymore disable this option!
+
+Use either this or Bossmod Reborn's "Auto-DeepDungeon" / "Automatically open coffers you have reached", not both.</value>
   </data>
   <data name="Traps_Landmine" xml:space="preserve">
     <value>Landmine</value>

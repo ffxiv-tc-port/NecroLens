@@ -44,7 +44,7 @@
 - 這是感知類（ESP）工具，會讓你看到原本看不到的資訊，介意的話請勿使用。
 - 隱形陷阱、寶箱擬態怪與埋藏的寶藏屬於伺服器端資料，插件本身偵測不到。
 
-翻譯協作：[Crowdin](https://crowdin.com/project/necrolens)
+翻譯問題回報：[Issues](https://github.com/ffxiv-tc-port/NecroLens/issues)
 
 原作者：[Jukkales](https://github.com/Jukkales/NecroLens)（感謝 Leonhart 繪製圖示）
 

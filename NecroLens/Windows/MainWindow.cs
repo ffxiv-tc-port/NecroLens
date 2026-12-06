@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using Dalamud.Interface;
 using Dalamud.Interface.Components;
+using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
 using Dalamud.Bindings.ImGui;
 using NecroLens.Data;
@@ -19,15 +20,29 @@ public class MainWindow : Window, IDisposable
                                ImGuiWindowFlags.NoCollapse |
                                ImGuiWindowFlags.NoFocusOnAppearing)
     {
-        SizeConstraints = new WindowSizeConstraints
-        {
-            MinimumSize = new Vector2(370, 260),
-            MaximumSize = new Vector2(640, 280)
-        };
         RespectCloseHotkey = false;
     }
 
     public void Dispose() { }
+
+    private float sizeFontScale = -1f;
+
+    // Dalamud 會把大小限制再乘 GlobalScale；這裡只補「字型比出廠字級大」的那一段，否則字放大時下半部被裁掉。
+    public override void PreDraw()
+    {
+        var fontScale = ImGui.GetFontSize() / 16f / ImGuiHelpers.GlobalScale;
+        if (Math.Abs(fontScale - sizeFontScale) < 0.001f) return;
+
+        sizeFontScale = fontScale;
+        SizeConstraints = new WindowSizeConstraints
+        {
+            MinimumSize = new Vector2(370, 260) * fontScale,
+            MaximumSize = new Vector2(640, 280) * fontScale
+        };
+    }
+
+    /// <summary>寫死的像素量依字級縮放（16＝Dalamud 出廠字級；GetFontSize 已含 GlobalScale）。</summary>
+    private static float S(float px) => px * ImGui.GetFontSize() / 16f;
 
     private static void HelpMarker(String desc)
     {
@@ -149,7 +164,7 @@ public class MainWindow : Window, IDisposable
         }
 
         ImGui.EndGroup();
-        ImGui.SameLine(100);
+        ImGui.SameLine(S(100));
 
         ImGui.BeginGroup();
         index = 0;
@@ -186,7 +201,7 @@ public class MainWindow : Window, IDisposable
         var colorGrey = Color.DimGray.ToV4();
         ImGui.BeginGroup();
         ImGui.Text(Strings.MainWindow_CurrentFloorEffects_Title);
-        ImGui.Indent(15);
+        ImGui.Indent(S(15));
         // 魔科學器變體已在 FloorDetails.OnPomanderUsed 換回基本值，這裡只認基本值。
         ImGui.TextColored(effects.HasFloorEffect(Pomander.Affluence) ? colorWhite : colorGrey,
                           Strings.MainWindow_CurrentFloorEffects_Affluence);
@@ -219,7 +234,7 @@ public class MainWindow : Window, IDisposable
 
         if (DungeonService.FloorDetails.HasRespawn())
         {
-            ImGui.SameLine(80);
+            ImGui.SameLine(S(80));
             ImGui.Text(RespawnText(DungeonService.FloorDetails.TimeTillRespawn()));
         }
 
@@ -231,7 +246,7 @@ public class MainWindow : Window, IDisposable
         ImGui.SameLine();
         ImGui.BeginGroup();
 
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - 160);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - S(160));
         var showAggro = Config.ShowMobViews;
         if (ImGui.Checkbox(Strings.MainWindow_ShowAggro, ref showAggro))
         {
@@ -240,10 +255,10 @@ public class MainWindow : Window, IDisposable
         }
 
         ImGui.SameLine();
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - 20);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - S(20));
         if (ImGuiComponents.IconButton(FontAwesomeIcon.Cog)) Plugin.ShowConfigWindow();
 
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - 160);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - S(160));
         var openChests = Config.OpenChests;
         if (ImGui.Checkbox(Strings.MainWindow_OpenChests, ref openChests))
         {
@@ -255,7 +270,7 @@ public class MainWindow : Window, IDisposable
         HelpMarker(Strings.MainWindow_OpenChests_Help);
 
         ImGui.SameLine();
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - 20);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - S(20));
         if (ImGuiComponents.IconButton(FontAwesomeIcon.Toolbox)) DungeonService.TryNearestOpenChest();
         if (ImGui.IsItemHovered())
         {
