@@ -1,4 +1,4 @@
-// TC UI kit v1 —— 艦隊介面風格指南 v1（2026-12-10）的標準元件。
+// TC UI kit v1 —— 艦隊介面風格指南 v1 的標準元件。
 // 全艦隊逐位元組相同：不要在插件裡改；改母本（~/.claude/tools/fleet/ui_kit/TcUiKit.cs）後整批同步。
 // 只依賴 Dalamud API13；所有推／彈都在同一個方法內無條件成對。
 #nullable enable
