@@ -10,12 +10,16 @@ using NecroLens.Data;
 using NecroLens.Model;
 using NecroLens.Service;
 using NecroLens.util;
+using TcUiKit;
 
 namespace NecroLens.Windows;
 
 public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlags.AlwaysAutoResize), IDisposable
 {
     private readonly Configuration conf = Config;
+
+    // 單項展開的說明只存記憶體；「顯示全部說明」才存設定。
+    private readonly HashSet<string> expandedHelp = new(StringComparer.Ordinal);
 
     private List<KeyValuePair<String, String>> GetLanguages()
     {
@@ -64,6 +68,15 @@ public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlag
         if (ImGui.Button(Strings.ConfigWindow_LocalizationHelp))
             Process.Start(new ProcessStartInfo
                               { FileName = "https://github.com/ffxiv-tc-port/NecroLens/issues", UseShellExecute = true });
+
+        ImGui.SameLine();
+        var showAllDescriptions = conf.ShowAllDescriptions;
+        if (ImGui.Checkbox(Strings.ConfigWindow_ShowAllDescriptions, ref showAllDescriptions))
+        {
+            conf.ShowAllDescriptions = showAllDescriptions;
+            Config.Save();
+        }
+
         if (ImGui.BeginTabBar("MyTabBar", ImGuiTabBarFlags.None))
         {
             if (ImGui.BeginTabItem(Strings.ConfigWindow_Tab_General))
@@ -104,7 +117,7 @@ public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlag
         }
 
         ImGui.Indent(15);
-        ImGui.Text(Strings.ConfigWindow_ExtrasTab_ShowDebugInformation_Details);
+        TcUi.FoldText(Strings.ConfigWindow_ExtrasTab_ShowDebugInformation_Details, expandedHelp, conf.ShowAllDescriptions);
         ImGui.Unindent(15);
         
     }
@@ -121,7 +134,7 @@ public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlag
         ImGui.SameLine();
         ImGui.TextColored(Color.Red.ToV4(), Strings.ConfigWindow_ChestsTab_OpenChests_EXPERIMENTAL);
         ImGui.Indent(15);
-        ImGui.Text(Strings.ConfigWindow_ChestsTab_OpenChests_Details);
+        TcUi.FoldText(Strings.ConfigWindow_ChestsTab_OpenChests_Details, expandedHelp, conf.ShowAllDescriptions);
         ImGui.Unindent(15);
         ImGui.Separator();
         ImGui.Spacing();
@@ -171,7 +184,7 @@ public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlag
         }
 
         ImGui.Indent(15);
-        ImGui.Text(Strings.ConfigWindow_ChestsTab_OpenUnsafeChests_Details);
+        TcUi.FoldText(Strings.ConfigWindow_ChestsTab_OpenUnsafeChests_Details, expandedHelp, conf.ShowAllDescriptions);
         ImGui.Unindent(15);
     }
 
@@ -193,7 +206,7 @@ public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlag
         }
 
         ImGui.Indent(15);
-        ImGui.Text(Strings.ConfigWindow_ESPTab_ShowPlayerDot_Details);
+        TcUi.FoldText(Strings.ConfigWindow_ESPTab_ShowPlayerDot_Details, expandedHelp, conf.ShowAllDescriptions);
         ImGui.Unindent(15);
         ImGui.Separator();
         ImGui.Spacing();
@@ -211,7 +224,7 @@ public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlag
         }
 
         ImGui.Indent(15);
-        ImGui.Text(Strings.ConfigWindow_ESPTab_NameLabelScale_Details);
+        TcUi.FoldText(Strings.ConfigWindow_ESPTab_NameLabelScale_Details, expandedHelp, conf.ShowAllDescriptions);
         ImGui.Unindent(15);
         ImGui.Separator();
         ImGui.Spacing();
@@ -225,7 +238,7 @@ public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlag
         }
 
         ImGui.Indent(15);
-        ImGui.Text(Strings.ConfigWindow_ESPTab_ShowAggroRange_Details);
+        TcUi.FoldText(Strings.ConfigWindow_ESPTab_ShowAggroRange_Details, expandedHelp, conf.ShowAllDescriptions);
         ImGui.Unindent(15);
 
         var normalAggroColor = ImGui.ColorConvertU32ToFloat4(conf.NormalAggroColor).WithoutAlpha();
@@ -256,7 +269,7 @@ public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlag
         }
 
         ImGui.Indent(15);
-        ImGui.Text(Strings.ConfigWindow_ESPTab_ShowPatrolArrow_Details);
+        TcUi.FoldText(Strings.ConfigWindow_ESPTab_ShowPatrolArrow_Details, expandedHelp, conf.ShowAllDescriptions);
         ImGui.Unindent(15);
         ImGui.EndGroup();
 
@@ -278,7 +291,7 @@ public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlag
         }
 
         ImGui.Indent(15);
-        ImGui.Text(Strings.ConfigWindow_ESPTab_ShowVulnerabilities_Details);
+        TcUi.FoldText(Strings.ConfigWindow_ESPTab_ShowVulnerabilities_Details, expandedHelp, conf.ShowAllDescriptions);
         ImGui.Unindent(15);
 
         ImGui.Separator();
@@ -292,7 +305,7 @@ public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlag
         }
 
         ImGui.Indent(15);
-        ImGui.Text(Strings.ConfigWindow_ESPTab_ShowCofferInteractionRange_Details);
+        TcUi.FoldText(Strings.ConfigWindow_ESPTab_ShowCofferInteractionRange_Details, expandedHelp, conf.ShowAllDescriptions);
         ImGui.Unindent(15);
 
         ImGui.Separator();
@@ -360,7 +373,7 @@ public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlag
         }
 
         ImGui.Indent(15);
-        ImGui.Text(Strings.ConfigWindow_ESPTab_HighlightObjects_PossibleMimicChests_Details);
+        TcUi.FoldText(Strings.ConfigWindow_ESPTab_HighlightObjects_PossibleMimicChests_Details, expandedHelp, conf.ShowAllDescriptions);
         ImGui.Unindent(15);
 
         var showPassageName = conf.ShowPassage;
@@ -454,7 +467,7 @@ public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlag
         }
 
         ImGui.Indent(15);
-        ImGui.Text(Strings.ConfigWindow_GeneralTab_AutomaticallyOpen_Details);
+        TcUi.FoldText(Strings.ConfigWindow_GeneralTab_AutomaticallyOpen_Details, expandedHelp, conf.ShowAllDescriptions);
         ImGui.Unindent(15);
         ImGui.Separator();
 
@@ -466,7 +479,7 @@ public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlag
         }
 
         ImGui.Indent(15);
-        ImGui.Text(Strings.ConfigWindow_GeneralTab_EnableOverlay_Details);
+        TcUi.FoldText(Strings.ConfigWindow_GeneralTab_EnableOverlay_Details, expandedHelp, conf.ShowAllDescriptions);
         ImGui.Unindent(15);
         ImGui.Separator();
 
@@ -477,8 +490,10 @@ public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlag
             Config.Save();
         }
 
+        ImGui.SameLine();
+        ImGui.TextColored(Color.Red.ToV4(), Strings.ConfigWindow_ChestsTab_OpenChests_EXPERIMENTAL);
         ImGui.Indent(15);
-        ImGui.Text(Strings.ConfigWindow_GeneralTab_OpenChests_Details);
+        TcUi.FoldText(Strings.ConfigWindow_GeneralTab_OpenChests_Details, expandedHelp, conf.ShowAllDescriptions);
         ImGui.Unindent(15);
     }
 }

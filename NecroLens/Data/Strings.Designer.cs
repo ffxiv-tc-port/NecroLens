@@ -1136,5 +1136,14 @@ namespace NecroLens.Data {
                 return ResourceManager.GetString("OpenChest_NotInDeepDungeon", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show all descriptions.
+        /// </summary>
+        internal static string ConfigWindow_ShowAllDescriptions {
+            get {
+                return ResourceManager.GetString("ConfigWindow_ShowAllDescriptions", resourceCulture);
+            }
+        }
     }
 }

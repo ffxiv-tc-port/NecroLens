@@ -62,6 +62,9 @@ public class Configuration : IPluginConfiguration
     public uint HoardColor { get; set; } = 0xFF00D7FF;
     
     public bool ShowDebugInformation { get; set; } = false;
+
+    // 設定頁的說明平常收在說明圖示裡；勾了就全部攤開（只影響設定視窗的呈現）。
+    public bool ShowAllDescriptions { get; set; } = false;
     
     // 刻意不再讀：上傳到作者伺服器的資料收集已移除（深層迷宮資料只下載不上傳）。
     // 欄位保留，舊設定檔照常反序列化、存檔時原樣寫回。

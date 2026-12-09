@@ -438,4 +438,7 @@
   <data name="OpenChest_NotInDeepDungeon">
     <value>/openchest 只能在深層迷宮內使用。</value>
   </data>
+  <data name="ConfigWindow_ShowAllDescriptions">
+    <value>顯示全部說明</value>
+  </data>
 </root>

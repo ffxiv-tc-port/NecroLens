@@ -498,4 +498,7 @@ Bronze mimics are a different object and are marked directly. Display only, does
     <data name="OpenChest_NotInDeepDungeon">
         <value>/openchest only works inside a Deep Dungeon.</value>
     </data>
+    <data name="ConfigWindow_ShowAllDescriptions">
+        <value>Show all descriptions</value>
+    </data>
 </root>

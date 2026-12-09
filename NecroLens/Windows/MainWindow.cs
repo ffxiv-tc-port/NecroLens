@@ -10,6 +10,7 @@ using Dalamud.Bindings.ImGui;
 using NecroLens.Data;
 using NecroLens.Model;
 using NecroLens.util;
+using TcUiKit;
 
 namespace NecroLens.Windows;
 
@@ -46,15 +47,7 @@ public class MainWindow : Window, IDisposable
 
     private static void HelpMarker(String desc)
     {
-        ImGui.TextDisabled("(?)");
-        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-        {
-            ImGui.BeginTooltip();
-            ImGui.PushTextWrapPos(ImGui.GetFontSize() * 35.0f);
-            ImGui.TextUnformatted(desc);
-            ImGui.PopTextWrapPos();
-            ImGui.EndTooltip();
-        }
+        TcUi.InfoMarker(desc, sameLine: false);
     }
 
     private static String FormatTime(int seconds)
@@ -184,14 +177,7 @@ public class MainWindow : Window, IDisposable
     {
         ImGui.SameLine();
         ImGui.TextColored(Color.Green.ToV4(), "(+)");
-        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-        {
-            ImGui.BeginTooltip();
-            ImGui.PushTextWrapPos(ImGui.GetFontSize() * 35.0f);
-            ImGui.TextUnformatted(Strings.MainWindow_NextFloorMark_ActiveNextFloor);
-            ImGui.PopTextWrapPos();
-            ImGui.EndTooltip();
-        }
+        TcUi.HoverTip(Strings.MainWindow_NextFloorMark_ActiveNextFloor);
     }
 
     private void DrawCurrentFloorEffects()
@@ -272,14 +258,7 @@ public class MainWindow : Window, IDisposable
         ImGui.SameLine();
         ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - S(20));
         if (ImGuiComponents.IconButton(FontAwesomeIcon.Toolbox)) DungeonService.TryNearestOpenChest();
-        if (ImGui.IsItemHovered())
-        {
-            ImGui.BeginTooltip();
-            ImGui.PushTextWrapPos(ImGui.GetFontSize() * 35.0f);
-            ImGui.TextUnformatted(Strings.MainWindow_OpenChestButton_Help);
-            ImGui.PopTextWrapPos();
-            ImGui.EndTooltip();
-        }
+        TcUi.HoverTip(Strings.MainWindow_OpenChestButton_Help);
 
         ImGui.EndGroup();
 
