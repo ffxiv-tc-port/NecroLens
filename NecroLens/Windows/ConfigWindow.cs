@@ -311,149 +311,152 @@ public class ConfigWindow() : Window(Strings.ConfigWindow_Title, ImGuiWindowFlag
         ImGui.Separator();
         ImGui.Spacing();
 
-        ImGui.Text(Strings.ConfigWindow_ESPTab_HighlightObjects);
-
-        ImGui.Indent(15);
-        var highlightCoffers = conf.HighlightCoffers;
-        if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_TreasureChests, ref highlightCoffers))
+        if (ImGui.CollapsingHeader(Strings.ConfigWindow_ESPTab_HighlightObjects))
         {
-            conf.HighlightCoffers = highlightCoffers;
-            Config.Save();
+            ImGui.Indent(15);
+            var highlightCoffers = conf.HighlightCoffers;
+            if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_TreasureChests, ref highlightCoffers))
+            {
+                conf.HighlightCoffers = highlightCoffers;
+                Config.Save();
+            }
+
+            var passageColor = ImGui.ColorConvertU32ToFloat4(conf.PassageColor).WithoutAlpha();
+            if (ImGui.ColorEdit3("##passage", ref passageColor, ImGuiColorEditFlags.NoInputs))
+                conf.PassageColor = ImGui.ColorConvertFloat4ToU32(passageColor.WithAlpha(1f));
+            if (ImGui.IsItemDeactivatedAfterEdit())
+                conf.Save();
+
+            ImGui.SameLine();
+            var highlightPassage = conf.HighlightPassage;
+            if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_Passage, ref highlightPassage))
+            {
+                conf.HighlightPassage = highlightPassage;
+                Config.Save();
+            }
+
+            var votifeColor = ImGui.ColorConvertU32ToFloat4(conf.VotifeColor).WithoutAlpha();
+            if (ImGui.ColorEdit3("##votife", ref votifeColor, ImGuiColorEditFlags.NoInputs))
+                conf.VotifeColor = ImGui.ColorConvertFloat4ToU32(votifeColor.WithAlpha(1f));
+            if (ImGui.IsItemDeactivatedAfterEdit())
+                Config.Save();
+            ImGui.SameLine();
+
+            var highlightVotife = conf.ShowVotife;
+            if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_Votife, ref highlightVotife))
+            {
+                conf.ShowVotife = highlightVotife;
+                Config.Save();
+            }
+
+            // 以下四項的介面開關:陷阱與擬態怪寶箱和 PalacePal 的顯示重疊(它有歷史記錄資料庫),
+            // 有開關才能把這兩項讓給 PalacePal。
+            var showTraps = conf.ShowTraps;
+            if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_Traps, ref showTraps))
+            {
+                conf.ShowTraps = showTraps;
+                Config.Save();
+            }
+
+            var showMimicCoffer = conf.ShowMimicCoffer;
+            if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_MimicCoffer, ref showMimicCoffer))
+            {
+                conf.ShowMimicCoffer = showMimicCoffer;
+                Config.Save();
+            }
+
+            var showPossibleMimicChests = conf.ShowPossibleMimicChests;
+            if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_PossibleMimicChests, ref showPossibleMimicChests))
+            {
+                conf.ShowPossibleMimicChests = showPossibleMimicChests;
+                Config.Save();
+            }
+
+            ImGui.Indent(15);
+            TcUi.FoldText(Strings.ConfigWindow_ESPTab_HighlightObjects_PossibleMimicChests_Details, expandedHelp, conf.ShowAllDescriptions);
+            ImGui.Unindent(15);
+
+            var showPassageName = conf.ShowPassage;
+            if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_PassageName, ref showPassageName))
+            {
+                conf.ShowPassage = showPassageName;
+                Config.Save();
+            }
+
+            var showReturn = conf.ShowReturn;
+            if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_Return, ref showReturn))
+            {
+                conf.ShowReturn = showReturn;
+                Config.Save();
+            }
+
+            ImGui.Unindent(15);
         }
-
-        var passageColor = ImGui.ColorConvertU32ToFloat4(conf.PassageColor).WithoutAlpha();
-        if (ImGui.ColorEdit3("##passage", ref passageColor, ImGuiColorEditFlags.NoInputs))
-            conf.PassageColor = ImGui.ColorConvertFloat4ToU32(passageColor.WithAlpha(1f));
-        if (ImGui.IsItemDeactivatedAfterEdit())
-            conf.Save();
-
-        ImGui.SameLine();
-        var highlightPassage = conf.HighlightPassage;
-        if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_Passage, ref highlightPassage))
-        {
-            conf.HighlightPassage = highlightPassage;
-            Config.Save();
-        }
-
-        var votifeColor = ImGui.ColorConvertU32ToFloat4(conf.VotifeColor).WithoutAlpha();
-        if (ImGui.ColorEdit3("##votife", ref votifeColor, ImGuiColorEditFlags.NoInputs))
-            conf.VotifeColor = ImGui.ColorConvertFloat4ToU32(votifeColor.WithAlpha(1f));
-        if (ImGui.IsItemDeactivatedAfterEdit())
-            Config.Save();
-        ImGui.SameLine();
-
-        var highlightVotife = conf.ShowVotife;
-        if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_Votife, ref highlightVotife))
-        {
-            conf.ShowVotife = highlightVotife;
-            Config.Save();
-        }
-
-        // 以下四項的介面開關:陷阱與擬態怪寶箱和 PalacePal 的顯示重疊(它有歷史記錄資料庫),
-        // 有開關才能把這兩項讓給 PalacePal。
-        var showTraps = conf.ShowTraps;
-        if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_Traps, ref showTraps))
-        {
-            conf.ShowTraps = showTraps;
-            Config.Save();
-        }
-
-        var showMimicCoffer = conf.ShowMimicCoffer;
-        if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_MimicCoffer, ref showMimicCoffer))
-        {
-            conf.ShowMimicCoffer = showMimicCoffer;
-            Config.Save();
-        }
-
-        var showPossibleMimicChests = conf.ShowPossibleMimicChests;
-        if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_PossibleMimicChests, ref showPossibleMimicChests))
-        {
-            conf.ShowPossibleMimicChests = showPossibleMimicChests;
-            Config.Save();
-        }
-
-        ImGui.Indent(15);
-        TcUi.FoldText(Strings.ConfigWindow_ESPTab_HighlightObjects_PossibleMimicChests_Details, expandedHelp, conf.ShowAllDescriptions);
-        ImGui.Unindent(15);
-
-        var showPassageName = conf.ShowPassage;
-        if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_PassageName, ref showPassageName))
-        {
-            conf.ShowPassage = showPassageName;
-            Config.Save();
-        }
-
-        var showReturn = conf.ShowReturn;
-        if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightObjects_Return, ref showReturn))
-        {
-            conf.ShowReturn = showReturn;
-            Config.Save();
-        }
-
-        ImGui.Unindent(15);
 
         ImGui.Separator();
         ImGui.Spacing();
-        ImGui.Text(Strings.ConfigWindow_ESPTab_HighlightTreasureChests);
-        ImGui.Indent(15);
-
-        var bronzeCofferColor = ImGui.ColorConvertU32ToFloat4(conf.BronzeCofferColor).WithoutAlpha();
-        if (ImGui.ColorEdit3("##bronzeCoffer", ref bronzeCofferColor, ImGuiColorEditFlags.NoInputs))
-            conf.BronzeCofferColor = ImGui.ColorConvertFloat4ToU32(bronzeCofferColor.WithAlpha(1f));
-        if (ImGui.IsItemDeactivatedAfterEdit())
-            conf.Save();
-
-        ImGui.SameLine();
-        var showBronzeCoffers = conf.ShowBronzeCoffers;
-        if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightTreasureChests_Bronze, ref showBronzeCoffers))
+        if (ImGui.CollapsingHeader(Strings.ConfigWindow_ESPTab_HighlightTreasureChests))
         {
-            conf.ShowBronzeCoffers = showBronzeCoffers;
-            Config.Save();
+            ImGui.Indent(15);
+
+            var bronzeCofferColor = ImGui.ColorConvertU32ToFloat4(conf.BronzeCofferColor).WithoutAlpha();
+            if (ImGui.ColorEdit3("##bronzeCoffer", ref bronzeCofferColor, ImGuiColorEditFlags.NoInputs))
+                conf.BronzeCofferColor = ImGui.ColorConvertFloat4ToU32(bronzeCofferColor.WithAlpha(1f));
+            if (ImGui.IsItemDeactivatedAfterEdit())
+                conf.Save();
+
+            ImGui.SameLine();
+            var showBronzeCoffers = conf.ShowBronzeCoffers;
+            if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightTreasureChests_Bronze, ref showBronzeCoffers))
+            {
+                conf.ShowBronzeCoffers = showBronzeCoffers;
+                Config.Save();
+            }
+
+            var silverCofferColor = ImGui.ColorConvertU32ToFloat4(conf.SilverCofferColor).WithoutAlpha();
+            if (ImGui.ColorEdit3("##silverCoffer", ref silverCofferColor, ImGuiColorEditFlags.NoInputs))
+                conf.SilverCofferColor = ImGui.ColorConvertFloat4ToU32(silverCofferColor.WithAlpha(1f));
+            if (ImGui.IsItemDeactivatedAfterEdit())
+                conf.Save();
+
+            ImGui.SameLine();
+            var showSilverCoffers = conf.ShowSilverCoffers;
+            if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightTreasureChests_Silver, ref showSilverCoffers))
+            {
+                conf.ShowSilverCoffers = showSilverCoffers;
+                Config.Save();
+            }
+
+            var goldCofferColor = ImGui.ColorConvertU32ToFloat4(conf.GoldCofferColor).WithoutAlpha();
+            if (ImGui.ColorEdit3("##goldCoffer", ref goldCofferColor, ImGuiColorEditFlags.NoInputs))
+                conf.GoldCofferColor = ImGui.ColorConvertFloat4ToU32(goldCofferColor.WithAlpha(1f));
+            if (ImGui.IsItemDeactivatedAfterEdit())
+                conf.Save();
+
+            ImGui.SameLine();
+            var showGoldCoffers = conf.ShowGoldCoffers;
+            if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightTreasureChests_Gold, ref showGoldCoffers))
+            {
+                conf.ShowGoldCoffers = showGoldCoffers;
+                Config.Save();
+            }
+
+            var hoardColor = ImGui.ColorConvertU32ToFloat4(conf.HoardColor).WithoutAlpha();
+            if (ImGui.ColorEdit3("##hoard", ref hoardColor, ImGuiColorEditFlags.NoInputs))
+                conf.HoardColor = ImGui.ColorConvertFloat4ToU32(hoardColor.WithAlpha(1f));
+            if (ImGui.IsItemDeactivatedAfterEdit())
+                conf.Save();
+
+            ImGui.SameLine();
+            var showHoards = conf.ShowHoards;
+            if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightTreasureChests_Hoards, ref showHoards))
+            {
+                conf.ShowHoards = showHoards;
+                Config.Save();
+            }
+
+            ImGui.Unindent(15);
         }
-
-        var silverCofferColor = ImGui.ColorConvertU32ToFloat4(conf.SilverCofferColor).WithoutAlpha();
-        if (ImGui.ColorEdit3("##silverCoffer", ref silverCofferColor, ImGuiColorEditFlags.NoInputs))
-            conf.SilverCofferColor = ImGui.ColorConvertFloat4ToU32(silverCofferColor.WithAlpha(1f));
-        if (ImGui.IsItemDeactivatedAfterEdit())
-            conf.Save();
-
-        ImGui.SameLine();
-        var showSilverCoffers = conf.ShowSilverCoffers;
-        if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightTreasureChests_Silver, ref showSilverCoffers))
-        {
-            conf.ShowSilverCoffers = showSilverCoffers;
-            Config.Save();
-        }
-
-        var goldCofferColor = ImGui.ColorConvertU32ToFloat4(conf.GoldCofferColor).WithoutAlpha();
-        if (ImGui.ColorEdit3("##goldCoffer", ref goldCofferColor, ImGuiColorEditFlags.NoInputs))
-            conf.GoldCofferColor = ImGui.ColorConvertFloat4ToU32(goldCofferColor.WithAlpha(1f));
-        if (ImGui.IsItemDeactivatedAfterEdit())
-            conf.Save();
-
-        ImGui.SameLine();
-        var showGoldCoffers = conf.ShowGoldCoffers;
-        if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightTreasureChests_Gold, ref showGoldCoffers))
-        {
-            conf.ShowGoldCoffers = showGoldCoffers;
-            Config.Save();
-        }
-
-        var hoardColor = ImGui.ColorConvertU32ToFloat4(conf.HoardColor).WithoutAlpha();
-        if (ImGui.ColorEdit3("##hoard", ref hoardColor, ImGuiColorEditFlags.NoInputs))
-            conf.HoardColor = ImGui.ColorConvertFloat4ToU32(hoardColor.WithAlpha(1f));
-        if (ImGui.IsItemDeactivatedAfterEdit())
-            conf.Save();
-
-        ImGui.SameLine();
-        var showHoards = conf.ShowHoards;
-        if (ImGui.Checkbox(Strings.ConfigWindow_ESPTab_HighlightTreasureChests_Hoards, ref showHoards))
-        {
-            conf.ShowHoards = showHoards;
-            Config.Save();
-        }
-
-        ImGui.Unindent(15);
     }
 
 
