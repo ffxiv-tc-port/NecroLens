@@ -550,6 +550,15 @@ namespace NecroLens.Data {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Want to help with localization?.
+        /// </summary>
+        internal static string ConfigWindow_LocalizationHelp {
+            get {
+                return ResourceManager.GetString("ConfigWindow_LocalizationHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to General.
         /// </summary>
         internal static string ConfigWindow_Tab_General {
@@ -776,7 +785,16 @@ namespace NecroLens.Data {
                 return ResourceManager.GetString("PluginCommands_OpenChest_Help", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Try to use the pomander with given name.
+        /// </summary>
+        internal static string PluginCommands_Pomander_Help {
+            get {
+                return ResourceManager.GetString("PluginCommands_Pomander_Help", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Opens the configuration..
         /// </summary>
@@ -873,6 +891,258 @@ namespace NecroLens.Data {
         internal static string Traps_Unknown {
             get {
                 return ResourceManager.GetString("Traps_Unknown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Traps.
+        /// </summary>
+        internal static string ConfigWindow_ESPTab_HighlightObjects_Traps {
+            get {
+                return ResourceManager.GetString("ConfigWindow_ESPTab_HighlightObjects_Traps", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mimic coffers.
+        /// </summary>
+        internal static string ConfigWindow_ESPTab_HighlightObjects_MimicCoffer {
+            get {
+                return ResourceManager.GetString("ConfigWindow_ESPTab_HighlightObjects_MimicCoffer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Passage label.
+        /// </summary>
+        internal static string ConfigWindow_ESPTab_HighlightObjects_PassageName {
+            get {
+                return ResourceManager.GetString("ConfigWindow_ESPTab_HighlightObjects_PassageName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Return point.
+        /// </summary>
+        internal static string ConfigWindow_ESPTab_HighlightObjects_Return {
+            get {
+                return ResourceManager.GetString("ConfigWindow_ESPTab_HighlightObjects_Return", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Give a pomander name like &apos;/pomander Safety&apos;, or just part of one like &apos;/pomander saf&apos;.
+        /// </summary>
+        internal static string Pomander_NeedName {
+            get {
+                return ResourceManager.GetString("Pomander_NeedName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Multiple matches found for &apos;{0}&apos; - please be more specific..
+        /// </summary>
+        internal static string Pomander_MultipleMatches {
+            get {
+                return ResourceManager.GetString("Pomander_MultipleMatches", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No pomander found matching &apos;{0}&apos;..
+        /// </summary>
+        internal static string Pomander_NoMatches {
+            get {
+                return ResourceManager.GetString("Pomander_NoMatches", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Pomanders can only be used inside a Deep Dungeon..
+        /// </summary>
+        internal static string Pomander_NotInDeepDungeon {
+            get {
+                return ResourceManager.GetString("Pomander_NotInDeepDungeon", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to use: item penalty is active..
+        /// </summary>
+        internal static string Pomander_ItemPenalty {
+            get {
+                return ResourceManager.GetString("Pomander_ItemPenalty", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} cannot be used in this Deep Dungeon..
+        /// </summary>
+        internal static string Pomander_NotInThisDungeon {
+            get {
+                return ResourceManager.GetString("Pomander_NotInThisDungeon", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to You are not holding any {0}..
+        /// </summary>
+        internal static string Pomander_NoneHeld {
+            get {
+                return ResourceManager.GetString("Pomander_NoneHeld", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} cannot be used right now..
+        /// </summary>
+        internal static string Pomander_NotUsableNow {
+            get {
+                return ResourceManager.GetString("Pomander_NotUsableNow", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Using {0}.
+        /// </summary>
+        internal static string Pomander_Using {
+            get {
+                return ResourceManager.GetString("Pomander_Using", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show enemy vulnerabilities.
+        /// </summary>
+        internal static string ConfigWindow_ESPTab_ShowVulnerabilities {
+            get {
+                return ResourceManager.GetString("ConfigWindow_ESPTab_ShowVulnerabilities", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Appends the control effects an enemy is known to be vulnerable to. [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string ConfigWindow_ESPTab_ShowVulnerabilities_Details {
+            get {
+                return ResourceManager.GetString("ConfigWindow_ESPTab_ShowVulnerabilities_Details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to (requires the MonsterDex plugin).
+        /// </summary>
+        internal static string ConfigWindow_ESPTab_ShowVulnerabilities_Requires {
+            get {
+                return ResourceManager.GetString("ConfigWindow_ESPTab_ShowVulnerabilities_Requires", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bnd.
+        /// </summary>
+        internal static string ESP_Vulnerability_Bind {
+            get {
+                return ResourceManager.GetString("ESP_Vulnerability_Bind", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hvy.
+        /// </summary>
+        internal static string ESP_Vulnerability_Heavy {
+            get {
+                return ResourceManager.GetString("ESP_Vulnerability_Heavy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Slp.
+        /// </summary>
+        internal static string ESP_Vulnerability_Sleep {
+            get {
+                return ResourceManager.GetString("ESP_Vulnerability_Sleep", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Possible mimic.
+        /// </summary>
+        internal static string ESP_PossibleMimicChest {
+            get {
+                return ResourceManager.GetString("ESP_PossibleMimicChest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name label size.
+        /// </summary>
+        internal static string ConfigWindow_ESPTab_NameLabelScale {
+            get {
+                return ResourceManager.GetString("ConfigWindow_ESPTab_NameLabelScale", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Text size of enemy, coffer and trap names (multiple of the Dalamud default font size). ....
+        /// </summary>
+        internal static string ConfigWindow_ESPTab_NameLabelScale_Details {
+            get {
+                return ResourceManager.GetString("ConfigWindow_ESPTab_NameLabelScale_Details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mark coffers that may be mimics.
+        /// </summary>
+        internal static string ConfigWindow_ESPTab_HighlightObjects_PossibleMimicChests {
+            get {
+                return ResourceManager.GetString("ConfigWindow_ESPTab_HighlightObjects_PossibleMimicChests", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On floors where silver or gold coffers can be mimics, adds a faded &quot;Possible mimic&quot; line under those coffers. ....
+        /// </summary>
+        internal static string ConfigWindow_ESPTab_HighlightObjects_PossibleMimicChests_Details {
+            get {
+                return ResourceManager.GetString("ConfigWindow_ESPTab_HighlightObjects_PossibleMimicChests_Details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Slw.
+        /// </summary>
+        internal static string ESP_Vulnerability_Slow {
+            get {
+                return ResourceManager.GetString("ESP_Vulnerability_Slow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stn.
+        /// </summary>
+        internal static string ESP_Vulnerability_Stun {
+            get {
+                return ResourceManager.GetString("ESP_Vulnerability_Stun", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /openchest only works inside a Deep Dungeon..
+        /// </summary>
+        internal static string OpenChest_NotInDeepDungeon {
+            get {
+                return ResourceManager.GetString("OpenChest_NotInDeepDungeon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show all descriptions.
+        /// </summary>
+        internal static string ConfigWindow_ShowAllDescriptions {
+            get {
+                return ResourceManager.GetString("ConfigWindow_ShowAllDescriptions", resourceCulture);
             }
         }
     }

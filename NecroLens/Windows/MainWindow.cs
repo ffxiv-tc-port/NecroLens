@@ -4,11 +4,13 @@ using System.Linq;
 using System.Numerics;
 using Dalamud.Interface;
 using Dalamud.Interface.Components;
+using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
 using Dalamud.Bindings.ImGui;
 using NecroLens.Data;
 using NecroLens.Model;
 using NecroLens.util;
+using TcUiKit;
 
 namespace NecroLens.Windows;
 
@@ -19,32 +21,68 @@ public class MainWindow : Window, IDisposable
                                ImGuiWindowFlags.NoCollapse |
                                ImGuiWindowFlags.NoFocusOnAppearing)
     {
-        SizeConstraints = new WindowSizeConstraints
-        {
-            MinimumSize = new Vector2(370, 260),
-            MaximumSize = new Vector2(640, 280)
-        };
         RespectCloseHotkey = false;
     }
 
     public void Dispose() { }
 
+    private float sizeFontScale = -1f;
+
+    // Dalamud 會把大小限制再乘 GlobalScale；這裡只補「字型比出廠字級大」的那一段，否則字放大時下半部被裁掉。
+    public override void PreDraw()
+    {
+        var fontScale = ImGui.GetFontSize() / 16f / ImGuiHelpers.GlobalScale;
+        if (Math.Abs(fontScale - sizeFontScale) < 0.001f) return;
+
+        sizeFontScale = fontScale;
+        SizeConstraints = new WindowSizeConstraints
+        {
+            MinimumSize = new Vector2(370, 260) * fontScale,
+            MaximumSize = new Vector2(640, 280) * fontScale
+        };
+    }
+
+    /// <summary>寫死的像素量依字級縮放（16＝Dalamud 出廠字級；GetFontSize 已含 GlobalScale）。</summary>
+    private static float S(float px) => px * ImGui.GetFontSize() / 16f;
+
     private static void HelpMarker(String desc)
     {
-        ImGui.TextDisabled("(?)");
-        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-        {
-            ImGui.BeginTooltip();
-            ImGui.PushTextWrapPos(ImGui.GetFontSize() * 35.0f);
-            ImGui.TextUnformatted(desc);
-            ImGui.PopTextWrapPos();
-            ImGui.EndTooltip();
-        }
+        TcUi.InfoMarker(desc, sameLine: false);
     }
 
     private static String FormatTime(int seconds)
     {
         return TimeSpan.FromSeconds(seconds).ToString(@"mm\:ss");
+    }
+
+    // 樓層與重生倒數的字串只在數值或格式字串（換語言）變了才重組；結果與每幀 string.Format 相同。
+    private string? floorFormat, floorText, respawnFormat, respawnText;
+    private int floorValue, respawnSeconds;
+
+    private string FloorText(int floor)
+    {
+        var format = Strings.MainWindow_Floor;
+        if (floorText == null || floor != floorValue || format != floorFormat)
+        {
+            floorText = string.Format(format, floor);
+            floorValue = floor;
+            floorFormat = format;
+        }
+
+        return floorText;
+    }
+
+    private string RespawnText(int seconds)
+    {
+        var format = Strings.MainWindow_Respawns;
+        if (respawnText == null || seconds != respawnSeconds || format != respawnFormat)
+        {
+            respawnText = string.Format(format, FormatTime(seconds));
+            respawnSeconds = seconds;
+            respawnFormat = format;
+        }
+
+        return respawnText;
     }
 
     public override bool DrawConditions()
@@ -93,13 +131,14 @@ public class MainWindow : Window, IDisposable
         }
     }
 
+    // 內插直接寫進 ImU8String 的緩衝，不另配字串；格式與 ToString("000:")／FormatTime 相同。
     private static void DrawTimeSetLine(int floor, int time)
     {
-        ImGui.Text(floor.ToString("000:"));
+        ImGui.Text($"{floor:000:}");
         ImGui.SameLine();
-        var text = FormatTime(time);
         var color = time <= 0 ? Color.DimGray.ToV4() : Color.White.ToV4();
-        ImGui.TextColored(DungeonService.FloorDetails.CurrentFloor == floor ? Color.Yellow.ToV4() : color, text);
+        ImGui.TextColored(DungeonService.FloorDetails.CurrentFloor == floor ? Color.Yellow.ToV4() : color,
+                          $@"{TimeSpan.FromSeconds(time):mm\:ss}");
     }
 
     private void DrawTimeSet()
@@ -107,18 +146,27 @@ public class MainWindow : Window, IDisposable
         ImGui.BeginGroup();
         ImGui.Text(Strings.MainWindow_TimeSet_Title);
 
-        var first = DungeonService.FloorTimes.Take(5);
+        // 前 5 筆一欄、第 6～10 筆一欄（與 Take(5)／Skip(5).Take(5) 同序）。
         ImGui.BeginGroup();
-        foreach (var floor in first)
+        var index = 0;
+        foreach (var floor in DungeonService.FloorTimes)
+        {
+            if (index >= 5) break;
             DrawTimeSetLine(floor.Key, floor.Value);
+            index++;
+        }
 
         ImGui.EndGroup();
-        ImGui.SameLine(100);
+        ImGui.SameLine(S(100));
 
-        var second = DungeonService.FloorTimes.Skip(5).Take(5);
         ImGui.BeginGroup();
-        foreach (var floor in second)
-            DrawTimeSetLine(floor.Key, floor.Value);
+        index = 0;
+        foreach (var floor in DungeonService.FloorTimes)
+        {
+            if (index >= 10) break;
+            if (index >= 5) DrawTimeSetLine(floor.Key, floor.Value);
+            index++;
+        }
 
         ImGui.EndGroup();
 
@@ -129,44 +177,38 @@ public class MainWindow : Window, IDisposable
     {
         ImGui.SameLine();
         ImGui.TextColored(Color.Green.ToV4(), "(+)");
-        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-        {
-            ImGui.BeginTooltip();
-            ImGui.PushTextWrapPos(ImGui.GetFontSize() * 35.0f);
-            ImGui.TextUnformatted(Strings.MainWindow_NextFloorMark_ActiveNextFloor);
-            ImGui.PopTextWrapPos();
-            ImGui.EndTooltip();
-        }
+        TcUi.HoverTip(Strings.MainWindow_NextFloorMark_ActiveNextFloor);
     }
 
     private void DrawCurrentFloorEffects()
     {
-        var effects = DungeonService.FloorDetails.GetFloorEffects();
+        var effects = DungeonService.FloorDetails;
         var colorWhite = Color.White.ToV4();
         var colorGrey = Color.DimGray.ToV4();
         ImGui.BeginGroup();
         ImGui.Text(Strings.MainWindow_CurrentFloorEffects_Title);
-        ImGui.Indent(15);
-        ImGui.TextColored(effects.Contains(Pomander.Affluence) ? colorWhite : colorGrey,
+        ImGui.Indent(S(15));
+        // 魔科學器變體已在 FloorDetails.OnPomanderUsed 換回基本值，這裡只認基本值。
+        ImGui.TextColored(effects.HasFloorEffect(Pomander.Affluence) ? colorWhite : colorGrey,
                           Strings.MainWindow_CurrentFloorEffects_Affluence);
         if (DungeonService.FloorDetails.IsNextFloorWith(Pomander.Affluence))
             DrawNextFloorMark();
 
-        ImGui.TextColored(effects.Contains(Pomander.Flight) ? colorWhite : colorGrey,
+        ImGui.TextColored(effects.HasFloorEffect(Pomander.Flight) ? colorWhite : colorGrey,
                           Strings.MainWindow_CurrentFloorEffects_Flight);
         if (DungeonService.FloorDetails.IsNextFloorWith(Pomander.Flight))
             DrawNextFloorMark();
 
-        ImGui.TextColored(effects.Contains(Pomander.Alteration) ? colorWhite : colorGrey,
+        ImGui.TextColored(effects.HasFloorEffect(Pomander.Alteration) ? colorWhite : colorGrey,
                           Strings.MainWindow_CurrentFloorEffects_Alteration);
         if (DungeonService.FloorDetails.IsNextFloorWith(Pomander.Alteration))
             DrawNextFloorMark();
 
-        ImGui.TextColored(effects.Contains(Pomander.Safety) ? colorWhite : colorGrey,
+        ImGui.TextColored(effects.HasFloorEffect(Pomander.Safety) ? colorWhite : colorGrey,
                           Strings.MainWindow_CurrentFloorEffects_Safety);
-        ImGui.TextColored(effects.Contains(Pomander.Sight) ? colorWhite : colorGrey,
+        ImGui.TextColored(effects.HasFloorEffect(Pomander.Sight) ? colorWhite : colorGrey,
                           Strings.MainWindow_CurrentFloorEffects_Sight);
-        ImGui.TextColored(effects.Contains(Pomander.Fortune) ? colorWhite : colorGrey,
+        ImGui.TextColored(effects.HasFloorEffect(Pomander.Fortune) ? colorWhite : colorGrey,
                           Strings.MainWindow_CurrentFloorEffects_Fortune);
         ImGui.EndGroup();
     }
@@ -174,13 +216,12 @@ public class MainWindow : Window, IDisposable
     public override void Draw()
     {
         ImGui.BeginGroup();
-        ImGui.Text(string.Format(Strings.MainWindow_Floor, DungeonService.FloorDetails.CurrentFloor));
+        ImGui.Text(FloorText(DungeonService.FloorDetails.CurrentFloor));
 
         if (DungeonService.FloorDetails.HasRespawn())
         {
-            ImGui.SameLine(80);
-            ImGui.Text(string.Format(Strings.MainWindow_Respawns,
-                                     FormatTime(DungeonService.FloorDetails.TimeTillRespawn())));
+            ImGui.SameLine(S(80));
+            ImGui.Text(RespawnText(DungeonService.FloorDetails.TimeTillRespawn()));
         }
 
         ImGui.Spacing();
@@ -191,7 +232,7 @@ public class MainWindow : Window, IDisposable
         ImGui.SameLine();
         ImGui.BeginGroup();
 
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - 160);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - S(160));
         var showAggro = Config.ShowMobViews;
         if (ImGui.Checkbox(Strings.MainWindow_ShowAggro, ref showAggro))
         {
@@ -200,10 +241,10 @@ public class MainWindow : Window, IDisposable
         }
 
         ImGui.SameLine();
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - 20);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - S(20));
         if (ImGuiComponents.IconButton(FontAwesomeIcon.Cog)) Plugin.ShowConfigWindow();
 
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - 160);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - S(160));
         var openChests = Config.OpenChests;
         if (ImGui.Checkbox(Strings.MainWindow_OpenChests, ref openChests))
         {
@@ -215,16 +256,9 @@ public class MainWindow : Window, IDisposable
         HelpMarker(Strings.MainWindow_OpenChests_Help);
 
         ImGui.SameLine();
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - 20);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetColumnWidth() - S(20));
         if (ImGuiComponents.IconButton(FontAwesomeIcon.Toolbox)) DungeonService.TryNearestOpenChest();
-        if (ImGui.IsItemHovered())
-        {
-            ImGui.BeginTooltip();
-            ImGui.PushTextWrapPos(ImGui.GetFontSize() * 35.0f);
-            ImGui.TextUnformatted(Strings.MainWindow_OpenChestButton_Help);
-            ImGui.PopTextWrapPos();
-            ImGui.EndTooltip();
-        }
+        TcUi.HoverTip(Strings.MainWindow_OpenChestButton_Help);
 
         ImGui.EndGroup();
 

@@ -1,0 +1,52 @@
+name: Build Check
+
+on:
+  push:
+    branches: ['tc-*']
+    paths-ignore:
+      - '**.md'
+      - '**/LICENSE*'
+      - 'LICENSE*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          submodules: recursive
+      # 🔴 resx 的「鍵存在但值為空」是崩潰級缺陷,不是風格問題:
+      #    ResourceManager 回 "" 而**不會** fallback → ImGui 拿到零長度 span →
+      #    fixed 取指標為 null → igFindRenderedTextEnd 從位址 0 掃 → C0000005。
+      #    「鍵不存在」反而安全(會正常退回中性資源)。
+      #    上游 crowdin 的 "New translations *.resx" 合併會把這種地雷帶回來,
+      #    所以擋在建置之前。腳本純標準函式庫、自帶校準閘門(G1~G7)。
+      - name: Setup Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+      - name: Check resx empty values
+        shell: pwsh
+        run: python .github/scripts/check_resx_empty.py
+      - name: Setup .NET
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: |
+            9.x
+            10.x
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.tool_cache }}/dotnet
+      - name: Download Dalamud (pinned TC-compatible build)
+        shell: pwsh
+        run: |
+          $pinUrl = 'https://github.com/ffxiv-tc-port/Dalamud/releases/download/dalamud-pin-v7.30.0.1/dalamud-api13-net9.zip'
+          Invoke-WebRequest -Uri $pinUrl -OutFile dalamud-pinned.zip
+          $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath dalamud-pinned.zip).Hash
+          if ($sha -ne '6E1B3EEA235A26226772566D6A825DDF33E700DCEFEB158D356FBF8FB45650AB') { throw "pinned Dalamud SHA256 mismatch: $sha" }
+          Expand-Archive -Force dalamud-pinned.zip "$env:RUNNER_TEMP\dalamud-pinned\"
+      - name: Build with dotnet
+        run: dotnet build NecroLens/NecroLens.csproj --configuration Release -p:DalamudLibPath="$env:RUNNER_TEMP\dalamud-pinned\"
+# workflow re-registration trigger 2026-10-26T18:22:55Z

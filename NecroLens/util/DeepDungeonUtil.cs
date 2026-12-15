@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Dalamud.Game.Text;
 using Dalamud.Game.Text.SeStringHandling;
 using ECommons.DalamudServices;
 using ECommons.GameHelpers;
+using NecroLens.Data;
 using NecroLens.Model;
 
 namespace NecroLens.util;
@@ -14,7 +16,33 @@ namespace NecroLens.util;
 public static class DeepDungeonUtil
 {
     public static uint MapId => ClientState.TerritoryType;
-    public static bool InDeepDungeon => InPotD || InHoH || InEO || InPT;
+
+    private const uint DeepDungeonIntendedUse = 31;
+    private static uint cachedMapId = uint.MaxValue;
+    private static bool cachedInDeepDungeon;
+
+    /// <summary>
+    /// 內建四組地圖清單之一，或 TerritoryType 的用途是深層迷宮（31）。台服 7.30 用途 31 恰好是前三組的 40 張，
+    /// 巡禮道 10 張仍是用途 0 的佔位列 ⇒ 兩者取聯集。以地圖 ID 快取，只在框架／繪製執行緒呼叫。
+    /// </summary>
+    public static bool InDeepDungeon
+    {
+        get
+        {
+            var map = MapId;
+            if (map != cachedMapId)
+            {
+                cachedInDeepDungeon = InPotD || InHoH || InEO || InPT || IsDeepDungeonTerritory(map);
+                cachedMapId = map;
+            }
+
+            return cachedInDeepDungeon;
+        }
+    }
+
+    private static bool IsDeepDungeonTerritory(uint map) =>
+        DataManager.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>().TryGetRow(map, out var row)
+        && row.TerritoryIntendedUse.RowId == DeepDungeonIntendedUse;
     public static bool InPotD => DataIds.PalaceOfTheDeadMapIds.Contains(MapId);
     public static bool InHoH => DataIds.HeavenOnHighMapIds.Contains(MapId);
     public static bool InEO => DataIds.EurekaOrthosMapIds.Contains(MapId);
@@ -27,20 +55,29 @@ public static class DeepDungeonUtil
 
         if (!usable)
         {
-            PrintChatMessage($"Can only be used in DeepDungeon");
+            PrintChatMessage(Strings.Pomander_NotInDeepDungeon);
+            return false;
+        }
+
+        // 換層讀取中角色還沒載入，讀不到狀態列。
+        var statusList = Player.Status;
+        if (statusList == null)
+        {
+            var displayName = DungeonService.PomanderNames.GetValueOrDefault(pomander, pomander.ToString());
+            PrintChatMessage(string.Format(Strings.Pomander_NotUsableNow, displayName));
             return false;
         }
 
         // checking for item penalty if not serenity
         if (pomander != Pomander.Serenity && pomander != Pomander.SerenityProtomander)
         {
-            var itemPenalty = Player.Status.Where(s => s.StatusId == DataIds.ItemPenaltyStatusId);
+            var itemPenalty = statusList.Where(s => s.StatusId == DataIds.ItemPenaltyStatusId);
             usable = usable && !itemPenalty.Any();
         }
 
         if (!usable)
         {
-            PrintChatMessage($"Unable to use: Item Penalty active");
+            PrintChatMessage(Strings.Pomander_ItemPenalty);
             return false;
         }
 
@@ -65,7 +102,8 @@ public static class DeepDungeonUtil
 
         if (!usable)
         {
-            PrintChatMessage($"Unable to use: Pomander not usable in current Deep Dungeon");
+            var name = DungeonService.PomanderNames.GetValueOrDefault(pomander, pomander.ToString());
+            PrintChatMessage(string.Format(Strings.Pomander_NotInThisDungeon, name));
             return false;
         }
 
@@ -77,25 +115,28 @@ public static class DeepDungeonUtil
         pomander = default;
         if (name.IsNullOrEmpty())
         {
-            PrintChatMessage($"Define a pomander name like '/pomander Safety' or even a part of the name like '/pomander saf'");
+            PrintChatMessage(Strings.Pomander_NeedName);
             return false;
         }
 
         var sheet = DataManager.GetExcelSheet<Lumina.Excel.Sheets.DeepDungeonItem>()!;
-        var matches = sheet.Where(e => e.RowId is > 0 and < 23 or > 36)
-                           .Where(e => e.Singular.ToString().Contains(name, StringComparison.OrdinalIgnoreCase))
+        // 台服的 DeepDungeonItem 把名稱放在 Name，Singular 欄位全是空字串；
+        // 比對 Singular 在台服永遠找不到任何魔陶器（/pomander <名稱> 整個失效）。其他語系的 Name 也有值。
+        // 23～35 是正統優雷卡的魔科學器變體（打基本款的名稱，下面再換算）；36 起是巡禮道專屬。
+        var matches = sheet.Where(e => e.RowId is > 0 and < 23 or > 35)
+                           .Where(e => e.Name.ToString().Contains(name, StringComparison.OrdinalIgnoreCase))
                            .ToList();
 
         if (matches.Count > 1)
         {
-            PrintChatMessage($"Multiple matches found for '{name}' please be more specific.");
+            PrintChatMessage(string.Format(Strings.Pomander_MultipleMatches, name));
         }
         else if (!matches.Any())
         {
             // Nothing found? Try match with enum
             if (!Enum.TryParse(name, true, out pomander))
             {
-                PrintChatMessage($"No matches found for '{name}'.");
+                PrintChatMessage(string.Format(Strings.Pomander_NoMatches, name));
             }
         }
         else

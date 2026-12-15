@@ -117,6 +117,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="ConfigWindow_LocalizationHelp" xml:space="preserve">
+    <value>Want to help with localization?</value>
+  </data>
   <data name="ConfigWindow_Tab_General" xml:space="preserve">
     <value>General</value>
   </data>
@@ -131,7 +134,8 @@
   </data>
   <data name="ConfigWindow_ChestsTab_OpenChests_Details" xml:space="preserve">
     <value>Automatically opens chest for you once you're in interaction range.
-The plugin only tries to open a chest one time!</value>
+If the chest is still there, it tries again at least 1.1 seconds later, up to 3 times per chest.
+Use either this or Bossmod Reborn's "Auto-DeepDungeon" / "Automatically open coffers you have reached", not both.</value>
   </data>
   <data name="ConfigWindow_ChestsTab_OpenFollowingChests" xml:space="preserve">
     <value>Open the following chests:</value>
@@ -240,7 +244,9 @@ Automatically opens chest for you once you're in interaction range.
 By default it will NOT open chests which can be Mimics this set!
 
 This feature can cause your character being stuck next to a chest!
-If this happens disable this feature.</value>
+If this happens disable this feature.
+
+Use either this or Bossmod Reborn's "Auto-DeepDungeon" / "Automatically open coffers you have reached", not both.</value>
   </data>
   <data name="PluginCommands_OpenOverlay_Help" xml:space="preserve">
     <value>Opens the main window.</value>
@@ -312,7 +318,9 @@ If this happens disable this feature.</value>
     <value>Toggle Open Chests respecting your settings.
 
 IMPORTANT:
-If you're stuck near a chest and cant move anymore disable this option!</value>
+If you're stuck near a chest and cant move anymore disable this option!
+
+Use either this or Bossmod Reborn's "Auto-DeepDungeon" / "Automatically open coffers you have reached", not both.</value>
   </data>
   <data name="Traps_Landmine" xml:space="preserve">
     <value>Landmine</value>
@@ -355,6 +363,9 @@ If you're stuck near a chest and cant move anymore disable this option!</value>
   </data>
   <data name="PluginCommands_OpenChest_Help" xml:space="preserve">
     <value>Try top open a Chest near to you.</value>
+  </data>
+  <data name="PluginCommands_Pomander_Help" xml:space="preserve">
+    <value>Try to use the pomander with given name</value>
   </data>
   <data name="MainWindow_OpenChestButton_Help" xml:space="preserve">
     <value>Try to open the nearest chest to you.</value>
@@ -400,4 +411,94 @@ It helps me to identify problems faster.</value>
   <data name="ConfigWindow_Language_default" xml:space="preserve">
       <value>Client-Language</value>
   </data>
+  <data name="ConfigWindow_ESPTab_HighlightObjects_Traps" xml:space="preserve">
+    <value>Traps</value>
+  </data>
+  <data name="ConfigWindow_ESPTab_HighlightObjects_MimicCoffer" xml:space="preserve">
+    <value>Mimic coffers</value>
+  </data>
+  <data name="ConfigWindow_ESPTab_HighlightObjects_PassageName" xml:space="preserve">
+    <value>Passage label</value>
+  </data>
+  <data name="ConfigWindow_ESPTab_HighlightObjects_Return" xml:space="preserve">
+    <value>Return point</value>
+  </data>
+  <data name="Pomander_NeedName" xml:space="preserve">
+    <value>Give a pomander name like '/pomander Safety', or just part of one like '/pomander saf'</value>
+  </data>
+  <data name="Pomander_MultipleMatches" xml:space="preserve">
+    <value>Multiple matches found for '{0}' - please be more specific.</value>
+  </data>
+  <data name="Pomander_NoMatches" xml:space="preserve">
+    <value>No pomander found matching '{0}'.</value>
+  </data>
+  <data name="Pomander_NotInDeepDungeon" xml:space="preserve">
+    <value>Pomanders can only be used inside a Deep Dungeon.</value>
+  </data>
+  <data name="Pomander_ItemPenalty" xml:space="preserve">
+    <value>Unable to use: item penalty is active.</value>
+  </data>
+  <data name="Pomander_NotInThisDungeon" xml:space="preserve">
+    <value>{0} cannot be used in this Deep Dungeon.</value>
+  </data>
+  <data name="Pomander_NoneHeld" xml:space="preserve">
+    <value>You are not holding any {0}.</value>
+  </data>
+  <data name="Pomander_NotUsableNow" xml:space="preserve">
+    <value>{0} cannot be used right now.</value>
+  </data>
+  <data name="Pomander_Using" xml:space="preserve">
+    <value>Using {0}</value>
+  </data>
+  <data name="ConfigWindow_ESPTab_ShowVulnerabilities" xml:space="preserve">
+    <value>Show enemy vulnerabilities</value>
+  </data>
+  <data name="ConfigWindow_ESPTab_ShowVulnerabilities_Details" xml:space="preserve">
+    <value>Appends the control effects an enemy is known to be vulnerable to.
+Stn = Stun, Hvy = Heavy, Slp = Sleep, Bnd = Bind, Slw = Slow.
+A grey ? means MonsterDex has no data for that enemy, a - means it resists all five.
+Data is provided by the MonsterDex plugin.</value>
+  </data>
+  <data name="ConfigWindow_ESPTab_ShowVulnerabilities_Requires" xml:space="preserve">
+    <value>(requires the MonsterDex plugin)</value>
+  </data>
+  <data name="ESP_Vulnerability_Bind" xml:space="preserve">
+    <value>Bnd</value>
+  </data>
+  <data name="ESP_Vulnerability_Heavy" xml:space="preserve">
+    <value>Hvy</value>
+  </data>
+  <data name="ESP_Vulnerability_Sleep" xml:space="preserve">
+    <value>Slp</value>
+  </data>
+  <data name="ESP_Vulnerability_Slow" xml:space="preserve">
+    <value>Slw</value>
+  </data>
+  <data name="ESP_Vulnerability_Stun" xml:space="preserve">
+    <value>Stn</value>
+  </data>
+  <data name="ESP_PossibleMimicChest" xml:space="preserve">
+    <value>Possible mimic</value>
+  </data>
+  <data name="ConfigWindow_ESPTab_NameLabelScale" xml:space="preserve">
+    <value>Name label size</value>
+  </data>
+  <data name="ConfigWindow_ESPTab_NameLabelScale_Details" xml:space="preserve">
+    <value>Text size of enemy, coffer and trap names (multiple of the Dalamud default font size).
+Names are drawn on a semi-transparent dark background.</value>
+  </data>
+  <data name="ConfigWindow_ESPTab_HighlightObjects_PossibleMimicChests" xml:space="preserve">
+    <value>Mark coffers that may be mimics</value>
+  </data>
+  <data name="ConfigWindow_ESPTab_HighlightObjects_PossibleMimicChests_Details" xml:space="preserve">
+    <value>On floors where silver or gold coffers can be mimics, adds a faded &quot;Possible mimic&quot; line under those coffers.
+Silver and gold mimics look exactly like real coffers until opened; this only marks that tier as risky on this floor.
+Bronze mimics are a different object and are marked directly. Display only, does not affect opening coffers.</value>
+  </data>
+    <data name="OpenChest_NotInDeepDungeon">
+        <value>/openchest only works inside a Deep Dungeon.</value>
+    </data>
+    <data name="ConfigWindow_ShowAllDescriptions">
+        <value>Show all descriptions</value>
+    </data>
 </root>

@@ -17,6 +17,15 @@ public class Configuration : IPluginConfiguration
     public bool ShowCofferInteractionRange { get; set; } = true;
     public bool ShowPatrolArrow { get; set; } = true;
 
+    // 需要 MonsterDex 才會顯示任何東西；沒裝時整個功能靜默關閉，所以預設開著不會有副作用。
+    public bool ShowMobVulnerabilities { get; set; } = true;
+
+    // 名稱標籤字級＝Dalamud 預設字型大小的倍數。既有使用者的設定檔沒有這個鍵，吃到的就是這個初始值。
+    public float NameLabelScale { get; set; } = 1.3f;
+
+    // 只影響顯示；自動開箱的安全判斷不讀它。
+    public bool ShowPossibleMimicChests { get; set; } = true;
+
     public bool HighlightCoffers { get; set; } = true;
     public bool HighlightPassage { get; set; } = true;
 
@@ -53,7 +62,12 @@ public class Configuration : IPluginConfiguration
     public uint HoardColor { get; set; } = 0xFF00D7FF;
     
     public bool ShowDebugInformation { get; set; } = false;
+
+    // 設定頁的說明平常收在說明圖示裡；勾了就全部攤開（只影響設定視窗的呈現）。
+    public bool ShowAllDescriptions { get; set; } = false;
     
+    // 刻意不再讀：上傳到作者伺服器的資料收集已移除（深層迷宮資料只下載不上傳）。
+    // 欄位保留，舊設定檔照常反序列化、存檔時原樣寫回。
     public string? UniqueId { get; set; }
     public bool OptInDataCollection { get; set; } = false;
     public string Language { get; set; } = "";

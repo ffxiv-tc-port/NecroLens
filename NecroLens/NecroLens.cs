@@ -1,12 +1,10 @@
-﻿#undef DEBUG
-
-
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Dalamud.Game;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using ECommons;
+using NecroLens.Data;
 using NecroLens.Model;
 using NecroLens.Service;
 using NecroLens.Windows;
@@ -23,24 +21,24 @@ public sealed class NecroLens : IDalamudPlugin
     private readonly ESPService espService;
     private readonly MainWindow mainWindow;
     private readonly MobInfoService mobInfoService;
+    private readonly MobVulnerabilityService mobVulnerabilityService;
     private readonly PluginCommands pluginCommands;
 
     public readonly WindowSystem WindowSystem = new("NecroLens");
-
-#if DEBUG
-    private readonly ESPTestService espTestService;
-#endif
 
     public NecroLens(IDalamudPluginInterface? pluginInterface)
     {
         pluginInterface?.Create<PluginService>();
         Plugin = this;
 
-        ECommonsMain.Init(pluginInterface, this, Module.DalamudReflector);
+        ECommonsMain.Init(pluginInterface, this);
 
         Config = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
 
-        pluginCommands = new PluginCommands();
+        // 指令的 HelpMessage 在 PluginCommands 建構當下就從 resx 取值並固定下來,
+        // 語系必須在那之前套用,否則 /xlhelp 與插件安裝器的指令清單會落回英文。
+        ApplyLanguage();
+
         configWindow = new ConfigWindow();
         mainWindow = new MainWindow();
 
@@ -50,30 +48,36 @@ public sealed class NecroLens : IDalamudPlugin
         mobInfoService = new MobInfoService();
         MobService = mobInfoService;
 
+        mobVulnerabilityService = new MobVulnerabilityService();
+        VulnerabilityService = mobVulnerabilityService;
+
         espService = new ESPService();
+        EspService = espService;
 
         deepDungeonService = new DeepDungeonService();
         DungeonService = deepDungeonService;
-#if DEBUG
-        espTestService = new ESPTestService();
-#endif
+        // 事件與指令一律在所有服務指派完之後才接上：建構子不在框架執行緒，提早接會在空窗期拿到 null。
+        pluginCommands = new PluginCommands();
+        espService.Start();
+        deepDungeonService.Start();
         PluginInterface.UiBuilder.Draw += DrawUI;
         PluginInterface.UiBuilder.OpenConfigUi += ShowConfigWindow;
+    }
 
-        if (Config.Language == "")
-        {
-            CultureInfo.DefaultThreadCurrentUICulture = ClientState.ClientLanguage switch
+    // 只設本插件的資源文化，不動行程全域的 DefaultThreadCurrentUICulture（那會改到其他插件，且平行載入下時機不固定）。
+    // 台服客戶端回報 ClientLanguage 7，舊版 Dalamud 回報 4；用數值比較，列舉裡有沒有 7 這個名字都編得過。
+    internal static void ApplyLanguage()
+    {
+        Strings.Culture = Config.Language != ""
+            ? CultureInfo.GetCultureInfo(Config.Language)
+            : ClientState.ClientLanguage switch
             {
                 ClientLanguage.French => CultureInfo.GetCultureInfo("fr"),
                 ClientLanguage.German => CultureInfo.GetCultureInfo("de"),
                 ClientLanguage.Japanese => CultureInfo.GetCultureInfo("ja"),
+                (ClientLanguage)4 or (ClientLanguage)5 or (ClientLanguage)7 => CultureInfo.GetCultureInfo("zh-Hant"),
                 _ => CultureInfo.GetCultureInfo("en")
             };
-        }
-        else
-        {
-            CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo(Config.Language);
-        }
     }
 
     public void Dispose()
@@ -88,10 +92,8 @@ public sealed class NecroLens : IDalamudPlugin
         mainWindow.Dispose();
         espService.Dispose();
         deepDungeonService.Dispose();
-#if DEBUG
-        espTestService.Dispose();
-#endif
         mobInfoService.Dispose();
+        mobVulnerabilityService.Dispose();
         
         ECommonsMain.Dispose();
     }
